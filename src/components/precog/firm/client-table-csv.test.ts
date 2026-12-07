@@ -9,7 +9,6 @@ import {
   clientColumns,
   clientTotals,
   clientUrgency,
-  clientUrgencyText,
   DEFAULT_CLIENT_SORT,
   exceptionsText,
   lastMonthStanding,
@@ -353,20 +352,24 @@ describe("client table urgency", () => {
   });
 
   it("says how many clients need the firm now and why", () => {
+    const urgencyText = (clients: readonly ClientEngagementRow[], day: string) => {
+      const { before, awaiting, after } = clientUrgency(clients, day);
+      return `${before}${awaiting ?? ""}${after}`;
+    };
     const rows = [
       row({ id: "1", months: complete, awaitingReview: 2 }),
       row({ id: "2", months: complete, awaitingReview: 0 }),
       row({ id: "3", months: nothing, awaitingReview: 0 }),
       row({ id: "4", months: months({ done: 1 }, { done: 4, exceptions: 1 }), awaitingReview: 0 }),
     ];
-    expect(clientUrgencyText(rows, today)).toBe(
+    expect(urgencyText(rows, today)).toBe(
       "3 need you now: 1 with last month overdue, 1 with exceptions, 1 with nothing recorded this month, 2 versions awaiting review.",
     );
-    expect(clientUrgencyText([rows[2]], today)).toBe(
+    expect(urgencyText([rows[2]], today)).toBe(
       "1 needs you now: 1 with nothing recorded this month.",
     );
-    expect(clientUrgencyText([rows[1]], today)).toBe("No client needs you now.");
-    expect(clientUrgencyText([rows[2]], "2026-10-04")).toBe("No client needs you now.");
+    expect(urgencyText([rows[1]], today)).toBe("No client needs you now.");
+    expect(urgencyText([rows[2]], "2026-10-04")).toBe("No client needs you now.");
   });
 });
 
@@ -414,11 +417,5 @@ describe("the urgency line's link to a version awaiting review", () => {
       awaiting: null,
       after: "",
     });
-    for (const r of [rows, [rows[1]]]) {
-      const parts = clientUrgency(r, today);
-      expect(clientUrgencyText(r, today)).toBe(
-        `${parts.before}${parts.awaiting ?? ""}${parts.after}`,
-      );
-    }
   });
 });
