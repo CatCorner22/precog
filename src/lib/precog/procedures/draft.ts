@@ -1,4 +1,3 @@
-import type { DailyLimitInfo, ModelAccess } from "../llm/types";
 import { maskLikelySecrets } from "./credential-guard";
 import { PROCEDURE_LIMITS } from "./normalize";
 
@@ -20,11 +19,7 @@ export interface ProcedureDraftInput {
 }
 
 export interface ProcedureDraft {
-  source: "model" | "local";
-  model?: string;
-  modelStatus?: ModelAccess;
-  /** Which daily ceiling was met, when modelStatus is "daily_limit". */
-  dailyLimit?: DailyLimitInfo;
+  source: "local";
   /** Why the task matters, or "" when the notes do not say. */
   purpose: string;
   prerequisites: string[];
