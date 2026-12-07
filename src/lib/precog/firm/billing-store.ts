@@ -1,7 +1,6 @@
 import type { Sql } from "@/lib/db";
 import { RequestError } from "@/lib/request-errors";
 import { toIsoTimestamp, toIsoTimestampOrNull } from "../iso-time";
-import { entitlementsFor } from "./entitlements";
 import type { FirmPlan } from "./pricing";
 
 /**
@@ -46,39 +45,6 @@ export interface BillingAccount {
 }
 
 export const ACTIVE_SUBSCRIPTION_STATUSES = new Set(["active", "trialing", "past_due"]);
-
-/** Statuses that count as paid. past_due is a subscription, not a paid plan. */
-export const PAID_SUBSCRIPTION_STATUSES = new Set(["active", "trialing"]);
-
-/**
- * QuickBooks and the rest of the firm tools: `entitlementsFor(...).features.quickbooks`.
- * Stripe unconfigured: open, so the owner is not locked out of their own firm.
- * past_due or unpaid: open for PAST_DUE_GRACE_DAYS from `pastDueSince` (or
- * while that start is unknown), then closed. An active or trialing
- * subscription, or a paid assessment (not refunded) inside its window, is
- * open. A dispute under way does not close the tools; a lost dispute counts
- * as a refund.
- */
-export function commercialToolsOpen(input: {
-  stripeConfigured: boolean;
-  subscriptionStatus: string | null;
-  assessmentPaidAt: string | null;
-  assessmentRefundedAt: string | null;
-  pastDueSince?: string | null;
-  now?: Date;
-}): boolean {
-  return entitlementsFor({
-    stripeConfigured: input.stripeConfigured,
-    firmPlan: null,
-    billing: {
-      subscriptionStatus: input.subscriptionStatus,
-      assessmentPaidAt: input.assessmentPaidAt,
-      assessmentRefundedAt: input.assessmentRefundedAt,
-      pastDueSince: input.pastDueSince ?? null,
-    },
-    now: input.now ?? new Date(),
-  }).features.quickbooks;
-}
 
 /**
  * True when the first subscription Checkout credits the Assessment fee: paid,
