@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   listPracticeFunctionsFromDisk,
   listPracticeSectionsFromDisk,
-  readPracticeKnowledgeFromDisk,
   searchPracticeReferenceFromDisk,
 } from "./reference.server";
+
+const practiceKnowledgeFiles = import.meta.glob<string>("/knowledge/practice/**/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 describe("Practice desk reference loader", () => {
   it("parses all 17 function records and their four rule groups", () => {
@@ -63,6 +68,8 @@ describe("Practice desk reference loader", () => {
 
   it("keeps practice-specific location names out of bundled Practice knowledge", () => {
     const privateLocationPattern = new RegExp(["corner", "stone|knox", "ville"].join(""), "i");
-    expect(readPracticeKnowledgeFromDisk()).not.toMatch(privateLocationPattern);
+    const knowledge = Object.values(practiceKnowledgeFiles);
+    expect(knowledge).not.toHaveLength(0);
+    expect(knowledge.join("\n")).not.toMatch(privateLocationPattern);
   });
 });

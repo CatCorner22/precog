@@ -13,12 +13,6 @@ function readFiles() {
     .map(([path, text]) => ({ path, text }));
 }
 
-export function readPracticeKnowledgeFromDisk() {
-  return readFiles()
-    .map(({ text }) => text)
-    .join("\n");
-}
-
 function referenceText() {
   const reference = readFiles().find(({ path }) =>
     path.endsWith("/knowledge/practice/practice-desk-reference.md"),
