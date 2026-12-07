@@ -5,13 +5,11 @@ import { openTestDb, type TestDb } from "@/test/pglite";
 import {
   checkPasscodeGuess,
   hashPasscode,
-  PASSCODE_ATTEMPT_LIMIT,
-  PASSCODE_ATTEMPT_RETENTION_DAYS,
-  passcodeLocked,
   purgeOldPasscodeAttempts,
   recordPasscodeFailure,
   reservePasscodeGuess,
 } from "./share-attempts";
+import { PASSCODE_ATTEMPT_LIMIT, PASSCODE_ATTEMPT_RETENTION_DAYS } from "./share-limits";
 
 /** Same PGLite harness as business-store.test.ts: every migration applied for real. */
 
@@ -51,11 +49,8 @@ async function logRows(): Promise<number> {
 
 describe("share passcode lock", () => {
   it("locks after the limit of wrong guesses in the window", async () => {
-    expect(await passcodeLocked(sql, TOKEN)).toBe(false);
     for (let i = 0; i < PASSCODE_ATTEMPT_LIMIT - 1; i += 1) expect(await wrong()).toBe("wrong");
-    expect(await passcodeLocked(sql, TOKEN)).toBe(false);
     expect(await wrong()).toBe("wrong");
-    expect(await passcodeLocked(sql, TOKEN)).toBe(true);
     expect(await wrong()).toBe("locked");
     // A locked share refuses even the right passcode until the window ends.
     expect(await right()).toBe("locked");
@@ -83,8 +78,9 @@ describe("share passcode lock", () => {
     for (let i = 0; i < PASSCODE_ATTEMPT_LIMIT * 2; i += 1) expect(await right()).toBe("correct");
     for (let i = 0; i < PASSCODE_ATTEMPT_LIMIT - 1; i += 1) await wrong();
     expect(await right()).toBe("correct");
-    expect(await passcodeLocked(sql, TOKEN)).toBe(false);
     expect(await logRows()).toBe(PASSCODE_ATTEMPT_LIMIT - 1);
+    expect(await wrong()).toBe("wrong");
+    expect(await wrong()).toBe("locked");
   });
 
   it("gives the place back when checking the passcode throws", async () => {
@@ -94,19 +90,17 @@ describe("share passcode lock", () => {
         throw new Error("scrypt failed");
       }),
     ).rejects.toThrow("scrypt failed");
-    expect(await passcodeLocked(sql, TOKEN)).toBe(false);
     expect(await wrong()).toBe("wrong");
-    expect(await passcodeLocked(sql, TOKEN)).toBe(true);
+    expect(await wrong()).toBe("locked");
   });
 
   it("starts a new window once the old one is over", async () => {
     for (let i = 0; i < PASSCODE_ATTEMPT_LIMIT; i += 1) await wrong();
-    expect(await passcodeLocked(sql, TOKEN)).toBe(true);
+    expect(await wrong()).toBe("locked");
     await pg.query(
       "update map_shares set passcode_window_started_at = now() - interval '16 minutes' where token = $1",
       [TOKEN],
     );
-    expect(await passcodeLocked(sql, TOKEN)).toBe(false);
     expect(await wrong()).toBe("wrong");
     const rows = await pg.query<{ passcode_attempts: number }>(
       "select passcode_attempts from map_shares where token = $1",
@@ -123,8 +117,8 @@ describe("share passcode lock", () => {
       [other],
     );
     for (let i = 0; i < PASSCODE_ATTEMPT_LIMIT; i += 1) await wrong();
+    expect(await wrong()).toBe("locked");
     expect(await reservePasscodeGuess(sql, other)).toBe(true);
-    expect(await passcodeLocked(sql, other)).toBe(false);
   });
 
   it("reserves nothing for a token that does not exist", async () => {
