@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { AUDIT_BYPASS_SQL } from "@/test/pglite";
 import { openSafetyDb, type SafetyDb } from "@/test/safety-db";
-import { checkPasscodeGuess, PASSCODE_ATTEMPT_LIMIT } from "./share-attempts";
+import { checkPasscodeGuess } from "./share-attempts";
+import { PASSCODE_ATTEMPT_LIMIT } from "./share-limits";
 import { insertMapShare, revokeShareOnce } from "./share-store";
 
 const TOKEN = "f".repeat(36);

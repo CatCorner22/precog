@@ -5,9 +5,6 @@ import {
   PASSCODE_ATTEMPT_WINDOW_MINUTES,
 } from "./share-limits";
 
-// The figures live in ./share-limits so pages can quote them without this
-// module; server code keeps importing them from here.
-export { PASSCODE_ATTEMPT_LIMIT, PASSCODE_ATTEMPT_RETENTION_DAYS, PASSCODE_ATTEMPT_WINDOW_MINUTES };
 /** Bytes of scrypt output stored per passcode. */
 const PASSCODE_KEY_BYTES = 32;
 
@@ -81,19 +78,6 @@ export async function recordPasscodeFailure(
   ipHash: string | null,
 ): Promise<void> {
   await sql`insert into map_share_attempts (token, ip_hash) values (${token}, ${ipHash})`;
-}
-
-/** True while the share's current window holds the guess limit. */
-export async function passcodeLocked(sql: Sql, token: string): Promise<boolean> {
-  const rows = await sql<{ locked: boolean }>`
-    select (
-      passcode_window_started_at > now() - make_interval(mins => ${PASSCODE_ATTEMPT_WINDOW_MINUTES}::int)
-      and passcode_attempts >= ${PASSCODE_ATTEMPT_LIMIT}::int
-    ) as locked
-    from map_shares
-    where token = ${token}
-  `;
-  return Boolean(rows[0]?.locked);
 }
 
 type PasscodeGuessResult = "correct" | "wrong" | "locked";
