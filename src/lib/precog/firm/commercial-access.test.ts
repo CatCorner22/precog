@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { openTestDb, type TestDb } from "@/test/pglite";
 import {
-  commercialToolsOpen,
   isHandMarked,
   loadBillingAccount,
   NO_RUNNING_SUBSCRIPTION,
   planToStore,
   setStripeCustomer,
 } from "./billing-store";
+import { entitlementsFor } from "./entitlements";
 import { saveFirm } from "./store";
 
 describe("planToStore", () => {
@@ -26,10 +26,30 @@ describe("planToStore", () => {
   });
 });
 
-describe("commercialToolsOpen", () => {
+const quickbooksOpen = (input: {
+  stripeConfigured: boolean;
+  subscriptionStatus: string | null;
+  assessmentPaidAt: string | null;
+  assessmentRefundedAt: string | null;
+  pastDueSince?: string | null;
+  now?: Date;
+}) =>
+  entitlementsFor({
+    stripeConfigured: input.stripeConfigured,
+    firmPlan: null,
+    billing: {
+      subscriptionStatus: input.subscriptionStatus,
+      assessmentPaidAt: input.assessmentPaidAt,
+      assessmentRefundedAt: input.assessmentRefundedAt,
+      pastDueSince: input.pastDueSince ?? null,
+    },
+    now: input.now ?? new Date(),
+  }).features.quickbooks;
+
+describe("entitlementsFor(...).features.quickbooks", () => {
   it("stays open when Stripe is not configured", () => {
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: false,
         subscriptionStatus: null,
         assessmentPaidAt: null,
@@ -46,17 +66,13 @@ describe("commercialToolsOpen", () => {
       assessmentRefundedAt: null,
       pastDueSince: "2026-10-20T00:00:00.000Z",
     };
-    expect(commercialToolsOpen({ ...pastDue, now: new Date("2026-10-25T00:00:00.000Z") })).toBe(
-      true,
-    );
-    expect(commercialToolsOpen({ ...pastDue, now: new Date("2026-11-04T00:00:00.000Z") })).toBe(
-      false,
-    );
+    expect(quickbooksOpen({ ...pastDue, now: new Date("2026-10-25T00:00:00.000Z") })).toBe(true);
+    expect(quickbooksOpen({ ...pastDue, now: new Date("2026-11-04T00:00:00.000Z") })).toBe(false);
   });
 
   it("closes a past_due plan after the grace even after an assessment outside its window", () => {
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: "past_due",
         assessmentPaidAt: "2026-03-01T00:00:00.000Z",
@@ -69,7 +85,7 @@ describe("commercialToolsOpen", () => {
 
   it("opens for an active plan or a paid assessment with no subscription", () => {
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: "active",
         assessmentPaidAt: null,
@@ -78,7 +94,7 @@ describe("commercialToolsOpen", () => {
     ).toBe(true);
     // An assessment paid before the first deploy counts from that deploy.
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: null,
         assessmentPaidAt: "2026-09-01T00:00:00.000Z",
@@ -87,7 +103,7 @@ describe("commercialToolsOpen", () => {
       }),
     ).toBe(true);
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: null,
         assessmentPaidAt: null,
@@ -98,7 +114,7 @@ describe("commercialToolsOpen", () => {
 
   it("closes again once the assessment is refunded, or its 90 days are over", () => {
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: null,
         assessmentPaidAt: "2026-09-01T00:00:00.000Z",
@@ -106,7 +122,7 @@ describe("commercialToolsOpen", () => {
       }),
     ).toBe(false);
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: null,
         assessmentPaidAt: "2026-09-01T00:00:00.000Z",
@@ -116,7 +132,7 @@ describe("commercialToolsOpen", () => {
     ).toBe(false);
     // An active plan keeps the tools open whatever happened to the assessment.
     expect(
-      commercialToolsOpen({
+      quickbooksOpen({
         stripeConfigured: true,
         subscriptionStatus: "active",
         assessmentPaidAt: "2026-09-01T00:00:00.000Z",
