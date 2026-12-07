@@ -8,7 +8,7 @@ import { detectSodConflicts, sodDetectionOptions } from "../sod/detect";
 import { openFindings, partialDualReleaseCoverage } from "../sod/open-findings";
 import { count } from "../text";
 import { runSpecialistAgents } from "./multi-agent";
-import { executeTool } from "./tools";
+import { executeTools } from "./tools";
 import type { ToolResult } from "./types";
 
 function critic(averageResidual: number): string[] {
@@ -37,7 +37,7 @@ describe("the critic's residual threshold", () => {
 
 describe("the controls lens on the sample", () => {
   it("counts every sample duty conflict as not yet accepted: the sample logs no decision", () => {
-    const sod = executeTool("get_sod_conflicts", { profile: defaultProfile("dental") });
+    const sod = executeTools(["get_sod_conflicts"], { profile: defaultProfile("dental") })[0];
     const shield = runSpecialistAgents([sod]).find((n) => n.agent === "shield")!.bullets;
     expect(shield[0]).toBe(
       "20 open duty conflicts; 20 not yet accepted or fixed. Write each decision down in the Decisions log.",
@@ -79,7 +79,7 @@ describe("the controls lens counts open duty conflicts as every screen does", ()
       report.conflicts,
       partialDualReleaseCoverage(profile.dualRelease, report.conflicts),
     );
-    const sod = executeTool("get_sod_conflicts", { profile });
+    const sod = executeTools(["get_sod_conflicts"], { profile })[0];
     const shield = runSpecialistAgents([sod]).find((n) => n.agent === "shield")!.bullets;
     expect(shield[0]).toMatch(
       new RegExp(

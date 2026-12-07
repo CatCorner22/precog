@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { INDUSTRIES } from "../industry";
 import { defaultProfile } from "../practice-profile";
 import { runMetaAnalysis } from "./meta-analysis";
-import { executeTool, executeTools } from "./tools";
+import { executeTools } from "./tools";
 
 // Count each costly computation; every one still runs for real.
 const { calls, counted } = vi.hoisted(() => {
@@ -77,7 +77,7 @@ describe("one coach request computes each shared figure once", () => {
         narrative: alone.narrative,
         recommendations: alone.recommendations,
       });
-      expect(executeTool("run_meta_analysis", { profile })).toEqual(tool);
+      expect(executeTools(["run_meta_analysis"], { profile })[0]).toEqual(tool);
     },
   );
 });
