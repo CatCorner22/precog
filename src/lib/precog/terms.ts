@@ -26,11 +26,3 @@ export const TERMS = {
   scenarios: { plain: "Scenarios", tactical: "", retired: [] },
   businessSettings: { plain: "Business settings", tactical: "", retired: ["Business profile"] },
 } as const satisfies Record<string, Term>;
-
-export type TermId = keyof typeof TERMS;
-
-/** A term's wording for the active mode, through the presentation `say`. */
-export function termLabel(id: TermId, say: (plain: string, tactical: string) => string): string {
-  const term: Term = TERMS[id];
-  return say(term.plain, term.tactical || term.plain);
-}
