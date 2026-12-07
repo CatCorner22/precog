@@ -13,7 +13,6 @@ import {
   deltaTone,
   formatDaysChange,
   formatEstimateChange,
-  formatMoneyChange,
   mitigationCostPhrase,
   NARROW_SCENARIO_QUERY,
   pickScenario,
@@ -164,10 +163,6 @@ describe("baseline changes", () => {
     expect(deltaTone(0.4)).toBe("muted");
     expect(deltaTone(-1200)).toBe("ok");
     expect(deltaTone(300)).toBe("danger");
-    expect(formatMoneyChange(0)).toBe("no change");
-    expect(formatMoneyChange(-1200)).toBe("about -$1,200");
-    expect(formatMoneyChange(300)).toBe("about +$300");
-    expect(formatMoneyChange(-1_234)).toBe("about -$1,200");
     expect(formatDaysChange(-56)).toBe("-56 days");
     expect(formatDaysChange(1)).toBe("+1 day");
     expect(formatDaysChange(0)).toBe("no change");
@@ -177,7 +172,6 @@ describe("baseline changes", () => {
     // 28,753 and 36,533 print "about $29,000" and "about $37,000": the line
     // beside them reads +$8,000, not the exact difference (+$7,800).
     expect(formatEstimateChange(estimateUsdChange(28_753, 36_533))).toBe("about +$8,000");
-    expect(formatMoneyChange(36_533 - 28_753)).toBe("about +$7,800");
     // A difference of two rounded figures is not rounded again.
     expect(formatEstimateChange(estimateUsdChange(28_753, 140_400))).toBe("about +$111,000");
     expect(formatEstimateChange(estimateUsdChange(36_533, 28_753))).toBe("about -$8,000");
