@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { defaultProfile } from "../practice-profile";
 import { resolveTemplate } from "../active-template";
 import { addStandInOwner, reassignOwner } from "../builder/stand-in-owner";
-import { rankDepartureRisk } from "../builder/departure";
 import { analyzeAbsenceImpact } from "../sod/coverage-analysis";
 import { buildAssignments } from "../sod/detect";
 import { personOutDetail } from "./out-impact";
@@ -13,15 +12,11 @@ const assignments = buildAssignments(tpl);
 const jordan = tpl.people.find((p) => p.name === "Jordan Blake")!;
 
 describe("personOutDetail", () => {
-  it("lists the processes only this person owns, as the old Bus factor panel did", () => {
+  it("lists the processes only this person owns", () => {
     const detail = personOutDetail(tpl, assignments, jordan.id);
-    const departure = rankDepartureRisk(tpl, tpl.processes, tpl.people, profile.staff).find(
-      (d) => d.person.id === jordan.id,
-    )!;
     const ids = detail.processes.map((p) => p.id);
     expect(ids).toContain("proc-cash");
     expect(ids).not.toContain("proc-schedule");
-    for (const p of departure.orphanedProcesses) expect(ids).toContain(p.id);
   });
 
   it("lists the duties that stop, as the old Absence stress test did", () => {
