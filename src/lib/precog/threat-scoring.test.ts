@@ -3,7 +3,7 @@ import { resolveTemplate } from "./active-template";
 import { getIndustryTemplate } from "./templates";
 import { defaultProfile } from "./practice-profile";
 import { rankDangerousScenarios } from "./engine";
-import { buildThreatAssessment, fixFirstCount, fixFirstOf, rankTargets } from "./threat-scoring";
+import { buildThreatAssessment, fixFirstCount, fixFirstOf } from "./threat-scoring";
 import { PRIORITY_BAND_LABEL, priorityBand } from "./map-vision";
 import { CONFLICT_SEVERITY_KEY, PRIORITY_SCALE } from "./scoring/bands";
 import { portfolioSummary } from "./scoring/residual-engine";
@@ -238,6 +238,22 @@ describe("next steps for a residual row", () => {
   });
 });
 
+const sample = (industry: IndustryId) => {
+  const p = defaultProfile(industry);
+  const tpl = resolveTemplate(p);
+  return {
+    tpl,
+    p,
+    report: buildThreatAssessment({
+      tpl,
+      practiceName: p.practiceName,
+      staff: p.staff,
+      riskVariables: p.riskVariables,
+      dualRelease: p.dualRelease,
+    }),
+  };
+};
+
 describe("the priority list's headline", () => {
   /** A small seeded generator, so a failure replays. */
   const random = (seed: number) => () => {
@@ -249,32 +265,34 @@ describe("the priority list's headline", () => {
     const next = random(7);
     const target = () => {
       const priority = Math.round(next() * 100);
-      // Labels repeat now and then, so the one-per-label rule is exercised too.
-      return { label: `item ${Math.floor(next() * 30)}`, priority, band: priorityBand(priority) };
+      return { priority, band: priorityBand(priority) };
     };
+    const topBand = (targets: readonly ReturnType<typeof target>[]) =>
+      targets.filter((t) => t.priority >= 88 && PRIORITY_BAND_LABEL[t.band] === "Fix first").length;
     for (let run = 0; run < 200; run++) {
       const targets = Array.from({ length: Math.floor(next() * 20) }, target);
-      const before = fixFirstCount(rankTargets(targets));
-      expect(before).toBe(
-        rankTargets(targets).filter(
-          (t) => t.priority >= 88 && PRIORITY_BAND_LABEL[t.band] === "Fix first",
-        ).length,
-      );
-      expect(fixFirstCount(rankTargets([...targets, target()]))).toBeGreaterThanOrEqual(before);
+      const before = fixFirstCount(targets);
+      expect(before).toBe(topBand(targets));
+      expect(fixFirstCount([...targets, target()])).toBeGreaterThanOrEqual(before);
+    }
+    for (const { id } of INDUSTRIES) {
+      const deck = sample(id as IndustryId).report.targetDeck;
+      expect(fixFirstCount(deck), id).toBe(topBand(deck));
     }
   });
 
   it("counts every top-band item, not only the ten the list shows", () => {
     const targets = Array.from({ length: 12 }, (_, i) => ({
-      label: `item ${i}`,
       priority: 90 + (i % 5),
       band: priorityBand(90),
     }));
-    expect(rankTargets(targets)).toHaveLength(10);
     expect(fixFirstCount(targets)).toBe(12);
     // A version locked before the count was stored has only its list to count.
-    expect(fixFirstOf({ targetDeck: rankTargets(targets) })).toBe(10);
-    expect(fixFirstOf({ targetDeck: rankTargets(targets), fixFirst: 12 })).toBe(12);
+    expect(fixFirstOf({ targetDeck: targets.slice(0, 10) })).toBe(10);
+    expect(fixFirstOf({ targetDeck: targets.slice(0, 10), fixFirst: 12 })).toBe(12);
+    // The list shows at most ten rows, and some samples fill it.
+    const lengths = INDUSTRIES.map(({ id }) => sample(id as IndustryId).report.targetDeck.length);
+    expect(Math.max(...lengths)).toBe(10);
   });
 
   it("stores the headline over every target the report built", () => {
@@ -312,22 +330,6 @@ describe("the priority list's headline", () => {
 });
 
 describe("the priority list groups rows by weakness", () => {
-  const sample = (industry: IndustryId) => {
-    const p = defaultProfile(industry);
-    const tpl = resolveTemplate(p);
-    return {
-      tpl,
-      p,
-      report: buildThreatAssessment({
-        tpl,
-        practiceName: p.practiceName,
-        staff: p.staff,
-        riskVariables: p.riskVariables,
-        dualRelease: p.dualRelease,
-      }),
-    };
-  };
-
   it("lists a duty conflict, its control and its scenario once, tagged with each kind", () => {
     const { report } = sample("restaurant");
     const cash = report.targetDeck.find((t) => t.id === "sod-rule-cash-rec")!;
@@ -374,24 +376,19 @@ describe("the priority list groups rows by weakness", () => {
   });
 
   it("counts groups, not rows, in the top-priority headline", () => {
-    const row = (id: string, kind: string, keys: string[], pair?: string) => ({
-      target: { id, kind, label: id, priority: 91, band: priorityBand(91) },
-      keys,
-      pair,
-    });
-    const grouped = rankTargets([
-      row("sod-a", "sod", ["pair:a", "control:c"], "a"),
-      row("ctrl-c", "control", ["control:c", "scenario:s"]),
-      row("scen-s", "scenario", ["scenario:s", "control:c"]),
-    ]);
-    expect(grouped).toHaveLength(1);
-    expect(grouped[0].kinds).toEqual(["sod", "control", "scenario"]);
-    expect(fixFirstCount(grouped)).toBe(1);
+    const { report } = sample("restaurant");
+    const top = report.targetDeck.filter((t) => t.band === "white_hot");
+    const cash = top.find((t) => t.id === "sod-rule-cash-rec")!;
+    expect(cash.kinds).toEqual(["sod", "control", "scenario"]);
+    // The list holds every target here, so the headline counts its rows once each.
+    expect(report.targetDeck.length).toBeLessThan(10);
+    expect(report.fixFirst).toBe(top.length);
+    expect(top.flatMap((t) => t.members ?? []).length).toBeGreaterThan(report.fixFirst);
     // Two pairs are two weaknesses, so two rows and a count of two.
-    const pairs = rankTargets([
-      row("sod-a", "sod", ["pair:a", "control:c"], "a"),
-      row("sod-b", "sod", ["pair:b", "control:c"], "b"),
-    ]);
+    const pairs = sample("retail").report.targetDeck.filter(
+      (t) => t.id === "sod-rule-release-rec" || t.id === "sod-rule-cash-rec",
+    );
+    expect(pairs).toHaveLength(2);
     expect(fixFirstCount(pairs)).toBe(2);
   });
 
