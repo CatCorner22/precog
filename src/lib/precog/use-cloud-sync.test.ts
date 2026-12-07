@@ -63,7 +63,7 @@ vi.mock("sonner", () => ({
 vi.mock("@/lib/auth/client", () => ({ authEnabled: true }));
 // The exit check the last tab registered, run as a sign-out would.
 const exit = vi.hoisted(() => ({
-  check: null as ((transition: "sign-in" | "sign-out") => Promise<boolean>) | null,
+  check: null as ((transition: "sign-out") => Promise<boolean>) | null,
 }));
 // The identity lock, set by a test as another tab's sign-out would set it.
 const identity = vi.hoisted(() => {
