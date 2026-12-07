@@ -230,21 +230,75 @@
  * the next whole KB plus 2 KB of CI variation. The largest chunk stays
  * under 118 KB.
  *
- * 2026-11-07: raised to 919 KB for the Before it bites section on Start
- * here (25 blind-spot entries with their checks, fixes and sources, the
- * head-count thresholds, and the answer buttons). The build measures
- * 916.7 KB gzipped in 138 chunks against main at 909 KB budget; the budget
- * is the next whole KB plus 2 KB of CI variation. The largest chunk stays
- * under 118 KB.
+ * 2026-11-07: raised to 912 KB for the calm workspace: the left section rail
+ * draws every section tab and the Analyze links in the home route, 0.2 KB gz
+ * in routes. The build measures 909.2 KB gzipped against main at 4838ab5
+ * (909.0 KB); the budget is the next whole KB plus 2 KB of CI variation.
+ * The largest chunk stays under 118 KB.
+ *
+ * 2026-11-07: raised to 912 KB for the two hard gates on duty conflicts
+ * (money out, personal payroll liability): the gate words and the "Always
+ * top tier" badge on the conflict card cost 0.4 KB gz. The build measures
+ * 909.4 KB gzipped in 138 chunks against main at 4838ab5 (909.0 KB); the
+ * budget is the next whole KB plus 2 KB of CI variation. The largest chunk
+ * stays under 118 KB.
+ *
+ * 2026-11-19: after merging main, the combined build measures 912.04 KB
+ * gzipped in 138 chunks, 38 bytes over the 912 KB budget. The budget is
+ * raised to 915 KB: the next whole KB above the measured size plus 2 KB of
+ * CI variation. The largest chunk stays under 118 KB.
+ *
+ * 2026-10-07: BlakeGPT home and the compliance desk add 4.2 KB gzipped over
+ * origin/main (916.2 KB versus 912.0 KB), within the requested 10 KB growth
+ * limit. Total budget raised to 920 KB to cover the measured build and 3.8 KB
+ * of CI variation.
+ *
+ * 2026-11-19: after merging PR #290 with main at b4247ba2, the combined
+ * build measures 916.9 KB gzipped in 144 chunks. The total budget is raised
+ * from 915 KB to 919 KB, the next whole KB above the measured size plus 2 KB.
+ * The largest chunk stays under 118 KB.
+ *
+ * 2026-11-19: merging origin/main at e7a5db63 with BlakeGPT home measures
+ * 920.8 KB gzipped in 147 chunks. The single total budget is 923 KB, the next
+ * whole KB above the measured size plus 2 KB of CI variation. The largest
+ * chunk stays under 118 KB.
+ *
+ * 2026-11-19: the Study evaluator adds the client-side calculators, safe
+ * Markdown renderer, benchmark grades and reference interface. The build
+ * measures 926.9 KB gzipped in 147 chunks. Raise the total budget from 923 KB
+ * to 929 KB, the next whole KB above the measurement plus 2 KB of CI
+ * variation. The reference Markdown and benchmark source remain server-only.
+ *
+ * 2026-11-19: combining the Study evaluator and Practice desk routes measures
+ * 929.4 KB gzipped in 148 chunks. Raise the total budget from 929 KB to
+ * 932 KB, the next whole KB above the measurement plus 2 KB of CI variation.
+ * The largest chunk remains below 118 KB.
+ *
+ * 2026-11-22: the Compliance desk contents, keyword index and section
+ * sub-buttons, and the new Office map route, add 3.6 KB gzipped, measured
+ * 935.6 KB. Total budget raised from 932 KB to 940 KB.
+ *
+ * 2026-11-07: Before it bites (25 blind-spot entries with their checks,
+ * fixes and sources, the head-count thresholds, and the answer buttons)
+ * raised the budget from 909 KB to 919 KB on its original base. After
+ * merging origin/main, keep main's 940 KB until the combined build is
+ * measured; raise in the same change if the measured total exceeds it.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
 const ASSETS = join(process.cwd(), ".vercel", "output", "static", "assets");
+// 2026-11-08: Monthly review's status overview, safe draft navigation and
+// retry feedback measure 910.6 KB total (139 chunks). Allow 912 KB; the
+// 118 KB largest-chunk limit stays unchanged. No dependency was added.
+// 2026-11-09: carrying a refusal's status to the browser (start.ts adapter),
+// the 401 export guidance, Show history template counts and the role-word
+// list for shared maps measured 913.8 KB. The then-current budget was 915 KB;
+// the largest chunk was unchanged.
 const BUDGET = {
   largestChunkGzipBytes: 118 * 1024,
-  totalGzipBytes: 919 * 1024,
+  totalGzipBytes: 940 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;

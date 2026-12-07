@@ -10,9 +10,15 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BlakegptRouteImport } from './routes/blakegpt'
+import { Route as DeskRouteImport } from './routes/desk'
+import { Route as EvidenceRouteImport } from './routes/evidence'
 import { Route as FirmRouteImport } from './routes/firm'
+import { Route as LicensesRouteImport } from './routes/licenses'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MapRouteImport } from './routes/map'
 import { Route as OperatorRouteImport } from './routes/operator'
+import { Route as PracticeRouteImport } from './routes/practice'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReportRouteImport } from './routes/report'
@@ -39,9 +45,29 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlakegptRoute = BlakegptRouteImport.update({
+  id: '/blakegpt',
+  path: '/blakegpt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeskRoute = DeskRouteImport.update({
+  id: '/desk',
+  path: '/desk',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EvidenceRoute = EvidenceRouteImport.update({
+  id: '/evidence',
+  path: '/evidence',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FirmRoute = FirmRouteImport.update({
   id: '/firm',
   path: '/firm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LicensesRoute = LicensesRouteImport.update({
+  id: '/licenses',
+  path: '/licenses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -49,9 +75,19 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MapRoute = MapRouteImport.update({
+  id: '/map',
+  path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OperatorRoute = OperatorRouteImport.update({
   id: '/operator',
   path: '/operator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeRoute = PracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -158,9 +194,15 @@ const ApiIntegrationsQboCallbackRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/blakegpt': typeof BlakegptRoute
+  '/desk': typeof DeskRoute
+  '/evidence': typeof EvidenceRoute
   '/firm': typeof FirmRoute
+  '/licenses': typeof LicensesRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/operator': typeof OperatorRoute
+  '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
@@ -184,9 +226,15 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blakegpt': typeof BlakegptRoute
+  '/desk': typeof DeskRoute
+  '/evidence': typeof EvidenceRoute
   '/firm': typeof FirmRoute
+  '/licenses': typeof LicensesRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/operator': typeof OperatorRoute
+  '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
@@ -211,9 +259,15 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/blakegpt': typeof BlakegptRoute
+  '/desk': typeof DeskRoute
+  '/evidence': typeof EvidenceRoute
   '/firm': typeof FirmRoute
+  '/licenses': typeof LicensesRoute
   '/login': typeof LoginRoute
+  '/map': typeof MapRoute
   '/operator': typeof OperatorRoute
+  '/practice': typeof PracticeRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/report': typeof ReportRoute
@@ -239,9 +293,15 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/blakegpt'
+    | '/desk'
+    | '/evidence'
     | '/firm'
+    | '/licenses'
     | '/login'
+    | '/map'
     | '/operator'
+    | '/practice'
     | '/pricing'
     | '/privacy'
     | '/report'
@@ -265,9 +325,15 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blakegpt'
+    | '/desk'
+    | '/evidence'
     | '/firm'
+    | '/licenses'
     | '/login'
+    | '/map'
     | '/operator'
+    | '/practice'
     | '/pricing'
     | '/privacy'
     | '/report'
@@ -291,9 +357,15 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/blakegpt'
+    | '/desk'
+    | '/evidence'
     | '/firm'
+    | '/licenses'
     | '/login'
+    | '/map'
     | '/operator'
+    | '/practice'
     | '/pricing'
     | '/privacy'
     | '/report'
@@ -318,9 +390,15 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BlakegptRoute: typeof BlakegptRoute
+  DeskRoute: typeof DeskRoute
+  EvidenceRoute: typeof EvidenceRoute
   FirmRoute: typeof FirmRoute
+  LicensesRoute: typeof LicensesRoute
   LoginRoute: typeof LoginRoute
+  MapRoute: typeof MapRoute
   OperatorRoute: typeof OperatorRoute
+  PracticeRoute: typeof PracticeRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ReportRoute: typeof ReportRoute
@@ -352,11 +430,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blakegpt': {
+      id: '/blakegpt'
+      path: '/blakegpt'
+      fullPath: '/blakegpt'
+      preLoaderRoute: typeof BlakegptRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/desk': {
+      id: '/desk'
+      path: '/desk'
+      fullPath: '/desk'
+      preLoaderRoute: typeof DeskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/evidence': {
+      id: '/evidence'
+      path: '/evidence'
+      fullPath: '/evidence'
+      preLoaderRoute: typeof EvidenceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/firm': {
       id: '/firm'
       path: '/firm'
       fullPath: '/firm'
       preLoaderRoute: typeof FirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/licenses': {
+      id: '/licenses'
+      path: '/licenses'
+      fullPath: '/licenses'
+      preLoaderRoute: typeof LicensesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -366,11 +472,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/map': {
+      id: '/map'
+      path: '/map'
+      fullPath: '/map'
+      preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/operator': {
       id: '/operator'
       path: '/operator'
       fullPath: '/operator'
       preLoaderRoute: typeof OperatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice': {
+      id: '/practice'
+      path: '/practice'
+      fullPath: '/practice'
+      preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -518,9 +638,15 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BlakegptRoute: BlakegptRoute,
+  DeskRoute: DeskRoute,
+  EvidenceRoute: EvidenceRoute,
   FirmRoute: FirmRoute,
+  LicensesRoute: LicensesRoute,
   LoginRoute: LoginRoute,
+  MapRoute: MapRoute,
   OperatorRoute: OperatorRoute,
+  PracticeRoute: PracticeRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ReportRoute: ReportRoute,
