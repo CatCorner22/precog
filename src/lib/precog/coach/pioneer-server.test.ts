@@ -81,7 +81,6 @@ vi.mock("@/lib/observability/report.server", () => ({ reportServerError: vi.fn()
 vi.mock("./pioneer-answer", () => ({
   readPioneerRequest: (input: unknown) => input,
   answerPioneerRules: seams.answerPioneerRules,
-  answerPioneer: vi.fn(),
   selectPioneerHighlights: seams.selectPioneerHighlights,
 }));
 
