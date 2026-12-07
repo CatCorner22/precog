@@ -12,6 +12,7 @@ import { type NavFn } from "@/lib/precog/navigation";
 import { PageIntro } from "@/components/precog/page-intro";
 import { localDateKey } from "@/lib/precog/dates";
 import { journalEntry, type CoachDecision } from "@/lib/precog/coach/journal-entry";
+import { ControlGuardChecks } from "./controlguard-checks";
 import {
   askButtonLabel,
   BUSINESS_CHANGED_MESSAGE,
@@ -115,7 +116,8 @@ export function PioneerCoach({ onNavigate }: { onNavigate?: NavFn }) {
           modelStatus: picked.modelStatus,
           model: picked.model,
           ranker: picked.ranker,
-          source: picked.ranker === "grok" || picked.ranker === "both" ? "grok-agent" : prev.source,
+          source:
+            picked.ranker === "model" || picked.ranker === "both" ? "model-agent" : prev.source,
           warnings,
         };
       });
@@ -189,7 +191,8 @@ export function PioneerCoach({ onNavigate }: { onNavigate?: NavFn }) {
 
   return (
     <div className="space-y-4">
-      <section className="matrix-grid rounded-2xl border border-border bg-surface p-6">
+      <ControlGuardChecks key={profile.businessId ?? profile.industry} />
+      <section className="rounded-xl border border-border bg-surface p-5">
         <Badge variant="primary">Built from your records</Badge>
         <PageIntro
           tab="pioneer"
@@ -200,8 +203,8 @@ export function PioneerCoach({ onNavigate }: { onNavigate?: NavFn }) {
             <p>
               Precog&rsquo;s rules write every answer from your records: duty conflicts, who knows
               what, scenarios, guidance and real cases. Rankings use Precog&rsquo;s weights, not
-              measurements. When you are signed in, a Hugging Face model ranks those moves, and Grok
-              may pick from the same list. Neither one writes or changes the words.
+              measurements. When you are signed in, a Hugging Face model ranks those moves, and
+              Voyager may pick from the same list. Neither one writes or changes the words.
             </p>
           }
         />
