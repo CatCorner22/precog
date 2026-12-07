@@ -3,14 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Person } from "@/lib/precog/types";
 import { monthlyReviewTasks, REVIEW_ITEMS, type ReviewRecord } from "@/lib/precog/firm/reviews";
-import type { ControlExecution } from "@/lib/precog/controls/executions/model";
+import type { ControlExecution, ExecutionStatus } from "@/lib/precog/controls/executions/model";
 import { createHookRuntime, type HookRuntime } from "@/test/hook-runtime";
 import { MonthlyReview } from "./monthly-review";
 import {
   EVIDENCE_PAGE_LIMIT,
   EVIDENCE_STATUS_LABEL,
   evidenceLogLine,
-  evidenceStatuses,
   readMonthlyEvidence,
   type EvidencePage,
 } from "./monthly-review-evidence";
@@ -580,11 +579,11 @@ describe("monthly review shows the evidence log's state beside a result", () => 
       awaiting_retest: "Awaiting retest",
       reviewed: "Reviewed",
     });
-    const statuses = evidenceStatuses([
-      { id: "2026-09-payroll_headcount", status: "awaiting_review" },
-      { id: "2026-09-bank_statement", status: "needs_correction" },
-      { id: "2026-09-new_vendors", status: "awaiting_retest" },
-      { id: "2026-09-card_statement", status: "reviewed" },
+    const statuses = new Map<string, ExecutionStatus>([
+      ["2026-09-payroll_headcount", "awaiting_review"],
+      ["2026-09-bank_statement", "needs_correction"],
+      ["2026-09-new_vendors", "awaiting_retest"],
+      ["2026-09-card_statement", "reviewed"],
     ]);
     expect(evidenceLogLine(statuses, "2026-09", "payroll_headcount")).toBe(
       "Evidence log: Awaiting review",
@@ -599,7 +598,7 @@ describe("monthly review shows the evidence log's state beside a result", () => 
   });
 
   it("prints nothing when the log holds no run for the check and month, or was not read", () => {
-    const statuses = evidenceStatuses([{ id: "2026-08-payroll_headcount", status: "reviewed" }]);
+    const statuses = new Map<string, ExecutionStatus>([["2026-08-payroll_headcount", "reviewed"]]);
     expect(evidenceLogLine(statuses, "2026-09", "payroll_headcount")).toBeNull();
     expect(evidenceLogLine(null, "2026-09", "payroll_headcount")).toBeNull();
     state.people = [owner()];
