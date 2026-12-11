@@ -400,9 +400,8 @@ export function useSessionEnded(): boolean {
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** This tab's own sign-in or sign-out needs no reload; another tab's change does. */
+/** This tab's own sign-out needs no reload; another tab's change does. */
 const IDENTITY_LOCK_TEXT: Record<IdentityLock, string> = {
-  "signing-in": "Signing you in…",
   "signing-out": "Signing you out…",
   "other-tab": "Another tab is signing in or out. This page continues when it finishes.",
   changed: ACCOUNT_CHANGED_MESSAGE,
