@@ -48,7 +48,7 @@ describe("the report share panel", () => {
 
   it("creates a report link for the version and revokes one by its token", () => {
     expect(source).toContain(
-      "createReportShare({ data: { versionId, expiresInDays: days, passcode }, })",
+      "createReportShare({ data: { versionId, expiresInDays: days, passcode, today: localDateKey(new Date()) }, })",
     );
     expect(source).toContain('toast.success("Share link created and copied"');
     expect(source).toContain("revokeMapShare({ data: { token } })");

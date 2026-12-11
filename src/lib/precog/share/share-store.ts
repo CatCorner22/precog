@@ -57,6 +57,8 @@ export interface NewMapShare {
   businessId?: string | null;
   /** The locked report version a report link prints; null for a map link. */
   reportVersionId?: string | null;
+  /** The owner's calendar day when a report link was made; null on a map link. */
+  ownerDay?: string | null;
 }
 
 /**
@@ -73,7 +75,8 @@ export async function insertMapShare(
   const rows = await sql<{ token: string }>`
     insert into map_shares (
       token, user_id, business_name, industry, payload, expires_at,
-      redacted, passcode_salt, passcode_hash, business_owner_id, business_id, report_version_id
+      redacted, passcode_salt, passcode_hash, business_owner_id, business_id, report_version_id,
+      owner_day
     )
     select
       ${share.token}::text,
@@ -87,7 +90,8 @@ export async function insertMapShare(
       ${share.passcodeHash}::text,
       ${share.businessOwnerId ?? null}::text,
       ${share.businessId ?? null}::text,
-      ${share.reportVersionId ?? null}::text
+      ${share.reportVersionId ?? null}::text,
+      ${share.ownerDay ?? null}::text
     where (
       select count(*) from map_shares
       where user_id = ${share.userId}
@@ -282,6 +286,8 @@ export interface ReportShareRow {
   passcodeSalt: string | null;
   passcodeHash: string | null;
   reportVersionId: string;
+  /** The owner's calendar day the link was made on; null on a link made before the column existed. */
+  ownerDay: string | null;
   /** The version's owner account and business, which `loadReportVersion` is keyed by. */
   ownerUserId: string;
   businessId: string;
@@ -308,9 +314,10 @@ export async function loadReportShareRow(sql: Sql, token: string): Promise<Repor
     business_id: string;
     version_no: number | string;
     reviewed_at: unknown;
+    owner_day: string | null;
   }>`
     select s.token, s.created_at, s.expires_at, s.revoked_at, s.passcode_salt, s.passcode_hash,
-      s.report_version_id, v.user_id, v.business_id, v.version_no, v.reviewed_at
+      s.report_version_id, s.owner_day, v.user_id, v.business_id, v.version_no, v.reviewed_at
     from map_shares s
     join report_versions v on v.id = s.report_version_id
     where s.token = ${token}
@@ -325,6 +332,7 @@ export async function loadReportShareRow(sql: Sql, token: string): Promise<Repor
     passcodeSalt: r.passcode_salt,
     passcodeHash: r.passcode_hash,
     reportVersionId: r.report_version_id,
+    ownerDay: r.owner_day,
     ownerUserId: r.user_id,
     businessId: r.business_id,
     versionNo: Number(r.version_no),

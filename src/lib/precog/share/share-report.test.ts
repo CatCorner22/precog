@@ -444,6 +444,29 @@ describe("sharing a locked report version", () => {
     ]);
   });
 
+  it("keeps the owner's day a report link was made on, and reads none for a link made before the column", async () => {
+    await lock("prep", "client", "rv_day");
+    await review("rv_day");
+    const base: NewMapShare = {
+      token: token(7),
+      userId: "prep",
+      businessName: "Ortiz Dental Studio",
+      industry: "dental",
+      payloadJson: "{}",
+      expiresAt: new Date(Date.now() + 86_400_000).toISOString(),
+      redacted: false,
+      passcodeSalt: null,
+      passcodeHash: null,
+      businessOwnerId: "prep",
+      businessId: "client",
+      reportVersionId: "rv_day",
+    };
+    expect(await insertMapShare(db.sql, { ...base, ownerDay: "2026-12-10" })).toBe(true);
+    expect((await loadReportShareRow(db.sql, token(7)))?.ownerDay).toBe("2026-12-10");
+    expect(await insertMapShare(db.sql, { ...base, token: token(8) })).toBe(true);
+    expect((await loadReportShareRow(db.sql, token(8)))?.ownerDay).toBeNull();
+  });
+
   it("revokes the link when the business or the version is deleted", async () => {
     await lock("prep", "client", "rv_1");
     await lock("prep", "client", "rv_2");

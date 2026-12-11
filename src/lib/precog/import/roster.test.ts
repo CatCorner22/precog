@@ -3,7 +3,8 @@ import { getIndustryTemplate } from "../templates";
 import { parseRoster } from "./roster";
 
 const general = getIndustryTemplate("general");
-const today = new Date("2026-09-22T00:00:00Z");
+// Noon local time: the owner's calendar day is September 22 in every time zone.
+const today = new Date(2026, 8, 22, 12);
 const T = "\t";
 
 /** Tab-separated lines, as Workday pastes them. */
