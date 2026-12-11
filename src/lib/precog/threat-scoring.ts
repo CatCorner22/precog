@@ -383,16 +383,6 @@ type Groupable = Pick<PriorityTarget, "label" | "priority"> &
     p50Days?: number;
   };
 
-/** Rows shown on the list: one per weakness, highest priority first, at most ten. */
-export function rankTargets<T extends Groupable>(
-  targets: readonly (T | KeyedTarget<T>)[],
-): (T & Grouped)[] {
-  return groupTargets(targets.map((t) => ("target" in t ? t : { target: t, keys: [] }))).slice(
-    0,
-    LIST_SIZE,
-  );
-}
-
 /**
  * Every weakness once, highest priority first. Rows are taken in priority
  * order; a row joins the group it shares the most weaknesses with (the
