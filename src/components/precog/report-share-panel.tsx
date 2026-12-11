@@ -6,7 +6,7 @@ import { inputCls, labelCls } from "@/components/ui/field-classes";
 import { madeByLabel, SHARE_PASSCODE_MIN } from "@/lib/precog/share/share-schema";
 import { createReportShare, listMapShares, revokeMapShare } from "@/lib/precog/share/share-server";
 import type { ShareSummary } from "@/lib/precog/share/share-store";
-import { formatDayShort } from "@/lib/precog/dates";
+import { formatDayShort, localDateKey } from "@/lib/precog/dates";
 import { cn } from "@/lib/utils";
 import {
   REPORT_SHARE_EXPIRIES,
@@ -70,7 +70,7 @@ export function ReportSharePanel({
     setBusy(true);
     try {
       const res = await createReportShare({
-        data: { versionId, expiresInDays: days, passcode },
+        data: { versionId, expiresInDays: days, passcode, today: localDateKey(new Date()) },
       });
       setLatest(res.token);
       setLinks((cur) => [
