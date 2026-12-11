@@ -224,13 +224,3 @@ export function toFirmActivityRow(r: FirmActivityRecord): FirmActivityRow {
     occurredAt: toIsoTimestamp(r.occurred_at),
   };
 }
-
-/** The firm's log, newest first, for the firm owner's export. */
-export async function listFirmActivity(sql: Sql, firmUserId: string): Promise<FirmActivityRow[]> {
-  const rows = await sql<FirmActivityRecord>`
-    select actor_name, event, business_id, subject_user_id, detail, occurred_at
-    from firm_audit_log where firm_user_id = ${firmUserId}
-    order by occurred_at desc, id desc
-  `;
-  return rows.map(toFirmActivityRow);
-}
