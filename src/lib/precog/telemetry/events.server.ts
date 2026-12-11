@@ -50,13 +50,13 @@ export async function weeklyActivation(sql: Sql, today: string): Promise<WeeklyA
   const [signups, events] = await Promise.all([
     sql<{ n: number }>`
       select count(*)::int as n from "user"
-      where "createdAt" >= ${today}::date - interval '6 days'
-        and "createdAt" < ${today}::date + interval '1 day'
+      where "createdAt" >= (${today}::date - interval '6 days') at time zone 'UTC'
+        and "createdAt" < (${today}::date + interval '1 day') at time zone 'UTC'
     `,
     sql<{ event: ProductEvent; n: number }>`
       select event, count(*)::int as n from product_events
-      where occurred_at >= ${today}::date - interval '6 days'
-        and occurred_at < ${today}::date + interval '1 day'
+      where occurred_at >= (${today}::date - interval '6 days') at time zone 'UTC'
+        and occurred_at < (${today}::date + interval '1 day') at time zone 'UTC'
       group by event
     `,
   ]);
