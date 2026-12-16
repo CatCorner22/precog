@@ -6,7 +6,7 @@ import { DEFAULT_RISK_VARIABLES } from "../../scoring/dynamic-variables";
 import { confirmedScenarioIds } from "../../scoring/scope";
 import { simulateAllCascades, simulateCascadeLever } from "../../scoring/variable-cascade";
 import type { Person } from "../../types";
-import { executeTool } from "../tools";
+import { executeTools } from "../tools";
 import { beamSearchLevers } from "./beam-search";
 import { summarizeCausalInfluence } from "./causal-graph";
 import { reasoningBaseline, runAdvancedReasoning } from "./engine";
@@ -174,7 +174,7 @@ describe("one scenario scope for the beam, the counterfactual and Pioneer", () =
   it("says which sample scenarios stay out, on the report and in the Pioneer tool summary", () => {
     const profile = ownDental([]);
     expect(scopedReasoning(profile).scopeNote).toBe(DENTAL_SCOPE_NOTE);
-    const tool = executeTool("run_advanced_reasoning", { profile });
+    const tool = executeTools(["run_advanced_reasoning"], { profile })[0];
     expect(tool.summary).toBe(
       `Lever ordering: ${STACK} · verify next: Owner re-performs the last 2 bank reconciliations · ${DENTAL_SCOPE_NOTE}`,
     );
@@ -193,7 +193,7 @@ describe("one scenario scope for the beam, the counterfactual and Pioneer", () =
     const panel = simulateAllCascades(tpl, profile.riskVariables, profile.staff, undefined, {
       confirmedScenarioIds: confirmedScenarioIds(profile.decisions, profile.industry),
     });
-    const tool = executeTool("simulate_variable_cascades", { profile });
+    const tool = executeTools(["simulate_variable_cascades"], { profile })[0];
     const data = tool.data as { scenarioId: string; baseline: { residualAverage: number } };
     expect(data.scenarioId).toBe("sc-vendor-fraud");
     expect(panel.baseline.residualAverage).toBe(59);

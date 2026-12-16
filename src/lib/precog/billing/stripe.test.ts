@@ -24,12 +24,12 @@ import {
 } from "./stripe.server";
 import {
   checkoutRefusal,
-  commercialToolsOpen,
   loadBillingAccount,
   setStripeCustomer,
   subscriptionStatusLabel,
   type BillingAccount,
 } from "../firm/billing-store";
+import { entitlementsFor } from "../firm/entitlements";
 import { loadFirmFor, saveFirm } from "../firm/store";
 
 const report = vi.hoisted(() => vi.fn(async (_error: unknown, _at?: string | null) => undefined));
@@ -411,14 +411,17 @@ describe("applying events", () => {
   // Inside the Assessment window counted from ENTITLEMENTS_FROM, whatever day the suite runs.
   const toolsOpen = async () => {
     const account = await loadBillingAccount(db.sql, "owner");
-    return commercialToolsOpen({
+    return entitlementsFor({
       stripeConfigured: true,
-      subscriptionStatus: account?.subscriptionStatus ?? null,
-      assessmentPaidAt: account?.assessmentPaidAt ?? null,
-      assessmentRefundedAt: account?.assessmentRefundedAt ?? null,
-      pastDueSince: account?.pastDueSince ?? null,
+      firmPlan: null,
+      billing: {
+        subscriptionStatus: account?.subscriptionStatus ?? null,
+        assessmentPaidAt: account?.assessmentPaidAt ?? null,
+        assessmentRefundedAt: account?.assessmentRefundedAt ?? null,
+        pastDueSince: account?.pastDueSince ?? null,
+      },
       now: new Date("2026-12-01T00:00:00.000Z"),
-    });
+    }).features.quickbooks;
   };
 
   it("stamps the assessment with the event time, or now when Stripe gave none", async () => {
