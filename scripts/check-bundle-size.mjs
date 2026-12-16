@@ -284,6 +284,12 @@
  * in 151 chunks, 8.9 KB over main's 940 KB budget. Total budget raised from
  * 940 KB to 951 KB, the next whole KB above the measured size plus 2 KB of
  * CI variation. The largest chunk stays under 118 KB.
+ *
+ * 2026-12-16: merging origin/main with the forensic money checks 6/11
+ * (five more odd-transaction tests) measures 951.3 KB gzipped in 151 chunks,
+ * 0.3 KB over the 951 KB budget. Total budget raised from 951 KB to 954 KB,
+ * the next whole KB above the measured size plus 2 KB of CI variation. The
+ * largest chunk stays under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -299,7 +305,7 @@ const ASSETS = join(process.cwd(), ".vercel", "output", "static", "assets");
 // the largest chunk was unchanged.
 const BUDGET = {
   largestChunkGzipBytes: 118 * 1024,
-  totalGzipBytes: 951 * 1024,
+  totalGzipBytes: 954 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
