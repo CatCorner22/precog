@@ -50,7 +50,7 @@
     "test:postgres:races": "node scripts/test-postgres-races.mjs"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite": "^0.5.8",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
