@@ -5,6 +5,7 @@
 import { getIndustryTemplate } from "@/lib/precog/templates";
 import type { IndustryTemplate } from "@/lib/precog/templates/types";
 import type { KnowledgeItem, KnowledgeRelation, Person, ProcessNode } from "@/lib/precog/types";
+import type { ToolName } from "@/lib/precog/llm/types";
 
 /** A critical, undocumented register entry named after its id. */
 export function knowledgeItem(id: string, extra: Partial<KnowledgeItem> = {}): KnowledgeItem {
@@ -70,3 +71,26 @@ export function teamTemplate(
     roleTemplates: {},
   };
 }
+
+/** Every Pioneer tool name; `satisfies` fails the typecheck when one is added or dropped. */
+export const ALL_TOOL_NAMES = Object.keys({
+  get_practice_snapshot: true,
+  get_coso_assessment: true,
+  get_residual_portfolio: true,
+  get_knowledge_spofs: true,
+  get_register_checkins: true,
+  get_planned_absences: true,
+  get_knowledge_graph: true,
+  get_process_records: true,
+  run_precog_scenario: true,
+  compare_scenario_futures: true,
+  get_tornado_levers: true,
+  get_insurance_cost_of_risk: true,
+  get_sod_conflicts: true,
+  simulate_variable_cascades: true,
+  retrieve_guidance: true,
+  get_leading_indicators: true,
+  get_case_evidence: true,
+  run_advanced_reasoning: true,
+  run_meta_analysis: true,
+} satisfies Record<ToolName, true>) as ToolName[];

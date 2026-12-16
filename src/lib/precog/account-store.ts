@@ -12,10 +12,8 @@ import { pictureUrl } from "./procedures/image-pipeline";
 import { handBackGranted } from "./firm/grant-store";
 import { insertAudits, toFirmActivityRow, withAuditBypass } from "./firm/audit.server";
 import {
-  assembleAccountExport,
   continuesReading,
   EXPORT_CHANGED,
-  inlineReportLogos,
   PAGED_EXPORT_SECTIONS,
   type AccountExport,
   type AccountExportFile,
@@ -34,41 +32,6 @@ interface DeletedAccount {
   quickBooksRefreshTokens: string[];
   /** The Stripe customer to delete at Stripe, when the account had one. */
   stripeCustomerId: string | null;
-}
-
-/**
- * The whole export in one read, from one consistent snapshot, with each
- * version's logo in place: what the paged download (exportAccountPage)
- * assembles to once its logos are written back (inlineReportLogos). Too
- * large for one response once a firm has real volume, so no server function
- * sends it. `firmUserId` is the firm the caller owns (null otherwise): its
- * members' client businesses come along as summaries, and its activity log.
- */
-export async function exportAccountRows(
-  sql: Sql,
-  userId: string,
-  firmUserId: string | null = null,
-): Promise<AccountExport> {
-  return inTransaction(sql, async (tx) => {
-    await tx`set transaction isolation level repeatable read`;
-    // Every row, each QuickBooks reading uncut: one read, from one snapshot.
-    const [account, firm, ...sections] = await Promise.all([
-      readAccountPart(tx, userId),
-      readFirmPart(tx, userId, firmUserId),
-      ...PAGED_EXPORT_SECTIONS.map(async (section) => {
-        const scope = scopeOf(section, userId, firmUserId);
-        const rows = scope === null ? [] : await readPagedRows(tx, section, scope, null);
-        return { section, rows } as ExportPage;
-      }),
-    ]);
-    return inlineReportLogos(
-      assembleAccountExport([
-        { section: "account", data: account },
-        { section: "firm", data: firm },
-        ...sections,
-      ]),
-    );
-  });
 }
 
 /**
@@ -157,9 +120,6 @@ export const EXPORT_PART_MAX_BYTES = 3.25 * 1024 * 1024;
 export function encodeBase64Json(json: string): string {
   return Buffer.from(json, "utf8").toString("base64");
 }
-
-/** An export part as the server function sends it: its JSON in base64 (encodeBase64Json). */
-export const encodeExportPage = (page: ExportPage) => encodeBase64Json(JSON.stringify(page));
 
 async function readAccountPart(tx: Sql, userId: string): Promise<AccountExportPart> {
   const [

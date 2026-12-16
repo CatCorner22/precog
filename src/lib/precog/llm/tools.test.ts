@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { getIndustryTemplate } from "../templates";
-import { executeTool, planTools, TOOL_CATALOG } from "./tools";
+import { executeTools, planTools } from "./tools";
+import { ALL_TOOL_NAMES } from "@/test/fixtures";
 import { INDUSTRIES } from "../industry";
 import { getIndustryCopy } from "../templates/industry-copy";
 import { resolveTemplate } from "../active-template";
@@ -26,9 +27,9 @@ function toolItems<T>(data: unknown): T[] {
 
 describe("get_knowledge_spofs freshness", () => {
   it("does not flag freshness before a custom register exists", () => {
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: pioneerProfileFrom({ industry: "dental" }),
-    });
+    })[0];
     const data = result.data as { assessed: true; items: { stale?: boolean }[] };
 
     expect(data.assessed).toBe(true);
@@ -37,13 +38,13 @@ describe("get_knowledge_spofs freshness", () => {
   });
 
   it("flags unconfirmed entries in a custom register", () => {
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: pioneerProfileFrom({
         industry: "dental",
         customKnowledge: dental.knowledge.map(({ confirmedAt: _confirmedAt, ...item }) => item),
         customRelations: dental.relations,
       }),
-    });
+    })[0];
     const rows = toolItems<{ stale: boolean }>(result.data);
 
     expect(rows.some((row) => row.stale)).toBe(true);
@@ -56,7 +57,7 @@ describe("get_knowledge_spofs freshness", () => {
     );
     const item = riskItems[0];
     const holder = dental.people.find((person) => person.active)!;
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: pioneerProfileFrom({
         industry: "dental",
         customPeople: dental.people,
@@ -64,7 +65,7 @@ describe("get_knowledge_spofs freshness", () => {
         customRelations: [{ personId: holder.id, knowledgeId: item.id, level: "expert" }],
       }),
       today: "2026-01-01",
-    });
+    })[0];
     const data = result.data as {
       assessed: true;
       notMarked: number;
@@ -85,8 +86,8 @@ describe("get_knowledge_spofs freshness", () => {
       customRelations: dental.relations,
     });
 
-    const serverDay = executeTool("get_knowledge_spofs", { profile });
-    const ownerDay = executeTool("get_knowledge_spofs", { profile, today: ownerToday });
+    const serverDay = executeTools(["get_knowledge_spofs"], { profile })[0];
+    const ownerDay = executeTools(["get_knowledge_spofs"], { profile, today: ownerToday })[0];
 
     expect(toolItems<{ stale: boolean }>(serverDay.data).some((row) => row.stale)).toBe(true);
     expect(toolItems<{ stale: boolean }>(ownerDay.data).every((row) => !row.stale)).toBe(true);
@@ -96,16 +97,16 @@ describe("get_knowledge_spofs freshness", () => {
 
 describe("get_register_checkins", () => {
   it("is inert until the owner enters their own register", () => {
-    const result = executeTool("get_register_checkins", {
+    const result = executeTools(["get_register_checkins"], {
       profile: pioneerProfileFrom({ industry: "dental" }),
-    });
+    })[0];
     expect(result.data).toEqual({ checkIns: [], unheld: [], tracked: false });
   });
 
   it("groups stale entries by the person to sit down with, and lists unheld ones", () => {
     const [held, orphan] = dental.knowledge;
     const holder = dental.people.find((p) => p.active)!;
-    const result = executeTool("get_register_checkins", {
+    const result = executeTools(["get_register_checkins"], {
       profile: pioneerProfileFrom({
         industry: "dental",
         customPeople: [
@@ -122,7 +123,7 @@ describe("get_register_checkins", () => {
         ],
       }),
       today: "2026-01-01",
-    });
+    })[0];
     const data = result.data as {
       tracked: boolean;
       checkIns: { person: { name: string }; soleCount: number; items: { name: string }[] }[];
@@ -174,10 +175,10 @@ describe("get_knowledge_spofs journal commitments", () => {
   };
 
   it("carries an open cross-training decision on the row it belongs to", () => {
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: profileWith([commitment]),
       today: "2025-04-01",
-    });
+    })[0];
     const row = toolItems<Row>(result.data).find((r) => r.knowledgeId === item.id);
     expect(row?.committed).toEqual({
       subject: commitment.subject,
@@ -192,23 +193,23 @@ describe("get_knowledge_spofs journal commitments", () => {
   });
 
   it("flags the commitment as past its review date on the owner's day", () => {
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: profileWith([commitment]),
       today: "2025-05-02",
-    });
+    })[0];
     const row = toolItems<Row>(result.data).find((r) => r.knowledgeId === item.id);
     expect(row?.committed?.overdue).toBe(true);
     expect(result.summary).toContain("(1 past review date)");
   });
 
   it("reports nothing committed for closed decisions or other steps", () => {
-    const result = executeTool("get_knowledge_spofs", {
+    const result = executeTools(["get_knowledge_spofs"], {
       profile: profileWith([
         { ...commitment, status: "closed" },
         { ...commitment, id: "doc", linkedStep: "document" },
       ]),
       today: "2025-04-01",
-    });
+    })[0];
     const row = toolItems<Row>(result.data).find((r) => r.knowledgeId === item.id);
     expect(row?.committed).toBeNull();
     expect(row?.documentationCommitted).toMatchObject({ step: "document" });
@@ -312,10 +313,10 @@ describe("get_planned_absences", () => {
     });
 
   it("returns leave within 30 days with stops, stand-ins, overlaps and who is left", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({}),
       today: "2025-04-01",
-    });
+    })[0];
     const data = result.data as Leave;
     expect(data.windows.map((w) => w.person.id)).toEqual([holder.id, backup.id]);
     expect(data.later).toBe(1);
@@ -339,7 +340,7 @@ describe("get_planned_absences", () => {
   });
 
   it("marks a hand-off already logged in the Journal", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({
         decisions: [
           {
@@ -358,7 +359,7 @@ describe("get_planned_absences", () => {
         ],
       }),
       today: "2025-04-01",
-    });
+    })[0];
     const data = result.data as Leave;
     expect(data.windows[0].stops[0].handoffCommitted).toMatchObject({
       reviewBy: "2025-04-12",
@@ -367,17 +368,17 @@ describe("get_planned_absences", () => {
   });
 
   it("reports no leave when the register has none", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({ plannedAbsences: [] }),
       today: "2025-04-01",
-    });
+    })[0];
     expect(result.summary).toBe("Nobody on the register is out or has leave booked");
     expect((result.data as Leave).windows).toEqual([]);
     expect((result.data as Leave).debriefs).toEqual([]);
   });
 
   it("flags an absence recorded on the day as unplanned and words it as unexpected", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({
         plannedAbsences: [
           {
@@ -391,7 +392,7 @@ describe("get_planned_absences", () => {
         ],
       }),
       today: "2025-04-01",
-    });
+    })[0];
     const [w] = (result.data as Leave).windows;
     expect(w).toMatchObject({ unplanned: true, status: "current", daysUntil: 0 });
     expect(result.summary).toContain(
@@ -400,10 +401,10 @@ describe("get_planned_absences", () => {
   });
 
   it("lists leave that just ended as a debrief with the stand-in to promote", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({}),
       today: "2025-04-22",
-    });
+    })[0];
     const data = result.data as Leave;
     expect(data.debriefs.map((d) => d.absenceId)).toEqual(["abs-1"]);
     const [d] = data.debriefs;
@@ -426,7 +427,7 @@ describe("get_planned_absences", () => {
 
   it("drops a debrief the owner has already answered", () => {
     const profile = profileWith({});
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: {
         ...profile,
         plannedAbsences: (profile.plannedAbsences ?? []).map((a) =>
@@ -434,13 +435,13 @@ describe("get_planned_absences", () => {
         ),
       },
       today: "2025-04-22",
-    });
+    })[0];
     expect((result.data as Leave).debriefs).toEqual([]);
     expect(result.summary).not.toContain("Debrief due");
   });
 
   it("exposes who has given notice with the hand-off they owe before their last day", () => {
-    const result = executeTool("get_planned_absences", {
+    const result = executeTools(["get_planned_absences"], {
       profile: profileWith({
         plannedAbsences: [],
         customPeople: dental.people.map((p) =>
@@ -464,7 +465,7 @@ describe("get_planned_absences", () => {
         ],
       }),
       today: "2025-04-01",
-    });
+    })[0];
     const data = result.data as Leave;
     expect(data.windows).toEqual([]);
     expect(data.leavers).toHaveLength(1);
@@ -491,7 +492,7 @@ describe("get_planned_absences", () => {
   });
 
   it("flags someone past their last day who still counts as cover, and drops them once marked left", () => {
-    const gone = executeTool("get_planned_absences", {
+    const gone = executeTools(["get_planned_absences"], {
       profile: profileWith({
         plannedAbsences: [],
         customPeople: dental.people.map((p) =>
@@ -499,12 +500,12 @@ describe("get_planned_absences", () => {
         ),
       }),
       today: "2025-04-14",
-    });
+    })[0];
     const [l] = (gone.data as Leave).leavers;
     expect(l).toMatchObject({ status: "gone", daysLeft: -4, handoverBy: "2025-04-14" });
     expect(l.summary).toContain(`mark ${firstName(holder.name)} as left`);
 
-    const left = executeTool("get_planned_absences", {
+    const left = executeTools(["get_planned_absences"], {
       profile: profileWith({
         plannedAbsences: [],
         customPeople: dental.people.map((p) =>
@@ -512,7 +513,7 @@ describe("get_planned_absences", () => {
         ),
       }),
       today: "2025-04-14",
-    });
+    })[0];
     expect((left.data as Leave).leavers).toEqual([]);
     expect(left.summary).not.toContain("Leaving:");
   });
@@ -529,7 +530,7 @@ describe("get_process_records", () => {
           ? { ...p, cadence: "annual", documented: true }
           : { ...p, cadence: "daily" },
     );
-    const r = executeTool("get_process_records", { profile });
+    const r = executeTools(["get_process_records"], { profile })[0];
     expect(r.ok).toBe(true);
     const data = r.data as {
       documentedIndex: number;
@@ -563,7 +564,7 @@ describe("get_process_records on a map that is not assessed", () => {
         { name: "Ben Ochoa", role: "Office Manager", duties: ["post_payments"] },
       ]),
     });
-    const r = executeTool("get_process_records", { profile });
+    const r = executeTools(["get_process_records"], { profile })[0];
     expect(r.ok).toBe(true);
     const data = r.data as { assessed: boolean; processes: { name: string; owners: string[] }[] };
     expect(data.assessed).toBe(false);
@@ -580,12 +581,14 @@ describe("get_process_records on a map that is not assessed", () => {
       practiceName: "Ruiz Dental",
       people: buildOwnTeam([{ name: "Ana Ruiz", role: "Owner", duties: ["bank_reconcile"] }]),
     });
-    const r = executeTool("get_process_records", { profile: { ...profile, customProcesses: [] } });
+    const r = executeTools(["get_process_records"], {
+      profile: { ...profile, customProcesses: [] },
+    })[0];
     expect(r.summary).toMatch(/^The process map is not assessed: it is empty/);
   });
 
   it("reports the sample business's records as before", () => {
-    const r = executeTool("get_process_records", { profile: defaultProfile() });
+    const r = executeTools(["get_process_records"], { profile: defaultProfile() })[0];
     expect((r.data as { assessed?: boolean }).assessed).toBeUndefined();
     expect(r.summary).toMatch(/written, findable procedure/);
   });
@@ -599,7 +602,7 @@ describe("get_case_evidence", () => {
       // Start here's own figures, accepted findings counted as open.
       const startHere = buildStartHereModel({ profile, template: tpl, today: new Date() }).cost
         .citing;
-      const result = executeTool("get_case_evidence", { profile });
+      const result = executeTools(["get_case_evidence"], { profile })[0];
       expect(startHere.count).toBeGreaterThan(0);
       expect(result.summary).toBe(
         `${startHere.count} prosecuted case(s) show the open duty conflicts; median stated loss ${formatUsd(startHere.loss!.median)}`,
@@ -611,9 +614,9 @@ describe("get_case_evidence", () => {
 
 describe("run_precog_scenario warning signs", () => {
   it("carries the Dental sample's top scenario unfolding without changing its summary", () => {
-    const result = executeTool("run_precog_scenario", {
+    const result = executeTools(["run_precog_scenario"], {
       profile: defaultProfile("dental"),
-    });
+    })[0];
     expect(result.ok).toBe(true);
     const data = result.data as ScenarioRunData & { unfolds: readonly string[] };
     const unfolding = scenarioUnfolding(data.scenarioId);
@@ -625,11 +628,11 @@ describe("run_precog_scenario warning signs", () => {
   });
 });
 
-describe("executeTool when a tool throws", () => {
+describe("executeTools when a tool throws", () => {
   it("reports a fixed sentence, never the internal error text", () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const broken = { ...defaultProfile("dental"), staff: undefined } as unknown as PracticeProfile;
-    const result = executeTool("get_practice_snapshot", { profile: broken });
+    const result = executeTools(["get_practice_snapshot"], { profile: broken })[0];
     expect(result.ok).toBe(false);
     expect(result.summary).toBe("This tool could not run for this business.");
     expect(log).toHaveBeenCalled();
@@ -649,9 +652,8 @@ describe("planTools", () => {
     );
   });
 
-  it("only plans tools the registry can run, and the catalog lists each tool once", () => {
-    const names = TOOL_CATALOG.map((t) => t.name);
-    expect(new Set(names).size).toBe(names.length);
+  it("only plans known tool names", () => {
+    const names: readonly string[] = ALL_TOOL_NAMES;
     for (const tool of planTools(
       "which processes stop if Maya is out sick, and the fraud scenario",
     )) {

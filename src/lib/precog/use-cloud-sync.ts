@@ -1496,16 +1496,15 @@ export function useCloudSync(input: {
 
   useEffect(
     () =>
-      registerExitCheck(async (transition) => {
+      registerExitCheck(async () => {
         if (!mounted.current) return true;
         // Leaving the account before its copy was read leaves this device's
         // edits unsaved there, so the recovery download is offered too.
         const saved = (await flushActive()) && !accountUnread();
         if (saved) return true;
-        const next = transition === "sign-in" ? "continue signing in" : "sign out";
         if (
           !window.confirm(
-            `Some work has not synced. Download a recovery copy and ${next}? Cancel keeps this workspace open.`,
+            "Some work has not synced. Download a recovery copy and sign out? Cancel keeps this workspace open.",
           )
         )
           return false;

@@ -1,8 +1,7 @@
 /**
  * The coach's tools: deterministic facts about one business, plus retrieval
  * and the app's own models. Each tool is a pure function of the profile.
- * TOOLS is the one registry: its keys are the tool names, and the catalog the
- * model reads is derived from it.
+ * TOOLS is the one registry: its keys are the tool names.
  */
 import { describeChunkBasis } from "../rag/corpus";
 import { mapAssessed } from "../builder/map-state";
@@ -57,12 +56,10 @@ export interface ToolContext {
   today?: string;
 }
 
-/** Runs one tool. A tool that throws reports a fixed sentence; the error is logged. */
-export function executeTool(tool: ToolName, ctx: ToolContext = {}): ToolResult {
-  return runTool(tool, toolInputs(ctx));
-}
-
-/** Runs several tools over one set of inputs: the template, ranking and duty conflicts are worked out once. */
+/**
+ * Runs tools over one set of inputs: the template, ranking and duty conflicts are worked out once.
+ * A tool that throws reports a fixed sentence; the error is logged.
+ */
 export function executeTools(tools: readonly ToolName[], ctx: ToolContext = {}): ToolResult[] {
   const inputs = toolInputs(ctx);
   return tools.map((tool) => runTool(tool, inputs));
@@ -192,11 +189,6 @@ const TOOLS = {
     run: metaAnalysis,
   },
 } satisfies Record<ToolName, ToolSpec>;
-
-/** Every tool, as the model's prompt lists them. */
-export const TOOL_CATALOG: { name: ToolName; description: string }[] = (
-  Object.keys(TOOLS) as ToolName[]
-).map((name) => ({ name, description: TOOLS[name].description }));
 
 /** Tools every question plans; the duty conflicts are among them, since any brief may need them. */
 const ALWAYS_PLANNED: ToolName[] = [
