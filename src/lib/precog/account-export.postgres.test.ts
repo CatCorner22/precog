@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { exportWholeAccount } from "@/test/account-export";
 import { AUDIT_BYPASS_SQL } from "@/test/pglite";
 import { openSafetyDb, type SafetyDb } from "@/test/safety-db";
 import {
@@ -8,7 +9,7 @@ import {
   type ExportPage,
   type ExportPartRequest,
 } from "./account-export";
-import { exportAccountPage, exportAccountRows } from "./account-store";
+import { exportAccountPage } from "./account-store";
 import { removeMember } from "./firm/store";
 
 /** Every part of the plan `first` made, each checked against its plan as the browser checks it. */
@@ -83,7 +84,7 @@ describe.runIf(process.env.PRECOG_LIFECYCLE_POSTGRES === "1")(
       expect(file.reportLogos).toHaveLength(1);
       expect(file.reportVersions).toHaveLength(40);
       const { exportedAt: pagedAt, ...paged } = inlineReportLogos(file);
-      const { exportedAt: singleAt, ...single } = await exportAccountRows(db.sql, "ua", "ua");
+      const { exportedAt: singleAt, ...single } = await exportWholeAccount(db.sql, "ua", "ua");
       expect(typeof pagedAt).toBe(typeof singleAt);
       expect(paged).toEqual(single);
     }, 60_000);
@@ -143,7 +144,7 @@ describe.runIf(process.env.PRECOG_LIFECYCLE_POSTGRES === "1")(
       expect(slices.length).toBeGreaterThan(4);
       const file = assembleAccountExport(await fetchRest(db, first, budget));
       const { exportedAt: pagedAt, ...paged } = inlineReportLogos(file);
-      const { exportedAt: singleAt, ...single } = await exportAccountRows(db.sql, "ua");
+      const { exportedAt: singleAt, ...single } = await exportWholeAccount(db.sql, "ua");
       expect(typeof pagedAt).toBe(typeof singleAt);
       expect(paged).toEqual(single);
       expect(paged.quickBooksSnapshots[0].vendors).toHaveLength(3000);

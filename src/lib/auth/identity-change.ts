@@ -9,13 +9,13 @@
  */
 
 /**
- * Why the tab is locked: this tab is signing in or out, another tab started
- * a change, or another tab now shows a different account.
+ * Why the tab is locked: this tab is signing out, another tab started a
+ * change, or another tab now shows a different account.
  */
-export type IdentityLock = "signing-in" | "signing-out" | "other-tab" | "changed";
+export type IdentityLock = "signing-out" | "other-tab" | "changed";
 
 /** The account change an exit check guards. */
-type AccountTransition = "sign-in" | "sign-out";
+type AccountTransition = "sign-out";
 
 type IdentitySnapshot = { accountId: string | null; generation: number; locked: boolean };
 
@@ -62,16 +62,11 @@ export function setDisplayedAccount(id: string | null): void {
 
 // ── This tab's transitions ───────────────────────────────────────────────────
 
-/** Lock this tab and the others before signing in or out. */
-export function beginIdentityChange(reason: "signing-in" | "signing-out"): void {
+/** Lock this tab and the others before signing out. */
+export function beginIdentityChange(reason: "signing-out"): void {
   if (typeof window === "undefined") return;
   setLock(reason);
   broadcast(CHANGE_KEY, "begin");
-}
-
-/** This tab's change finished; the tab is about to show the new account. */
-export function finishIdentityChange(): void {
-  setLock(null);
 }
 
 /** This tab's change stopped before anything changed, so every tab may go on. */
@@ -94,8 +89,8 @@ export function subscribeIdentity(listener: () => void): () => void {
 }
 
 function onStorage(event: { key: string | null; newValue?: string | null }): void {
-  // This tab's own sign-in or sign-out decides what it shows next.
-  if (lock === "signing-in" || lock === "signing-out") return;
+  // This tab's own sign-out decides what it shows next.
+  if (lock === "signing-out") return;
   const value = signalValue(event.newValue);
   if (event.key === CHANGE_KEY) {
     if (value === "cancel") {

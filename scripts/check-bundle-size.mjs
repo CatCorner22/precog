@@ -274,10 +274,16 @@
  * 932 KB, the next whole KB above the measurement plus 2 KB of CI variation.
  * The largest chunk remains below 118 KB.
  *
- * 2026-11-19: the five additional advisory forensic checks and explicit
- * check/invoice series provenance now coexist with the latest main's
- * Licenses route. Allow 937 KB total for the additional client code and CI
- * variation. The 118 KB largest-chunk limit stays unchanged.
+ * 2026-11-22: the Compliance desk contents, keyword index and section
+ * sub-buttons, and the new Office map route, add 3.6 KB gzipped, measured
+ * 935.6 KB. Total budget raised from 932 KB to 940 KB.
+ *
+ * 2026-12-07: merging origin/main at 408944c6 with Before it bites
+ * (25 blind-spot entries with their checks, fixes and sources, the
+ * head-count thresholds, and the answer buttons) measures 948.9 KB gzipped
+ * in 151 chunks, 8.9 KB over main's 940 KB budget. Total budget raised from
+ * 940 KB to 951 KB, the next whole KB above the measured size plus 2 KB of
+ * CI variation. The largest chunk stays under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -293,7 +299,7 @@ const ASSETS = join(process.cwd(), ".vercel", "output", "static", "assets");
 // the largest chunk was unchanged.
 const BUDGET = {
   largestChunkGzipBytes: 118 * 1024,
-  totalGzipBytes: 937 * 1024,
+  totalGzipBytes: 951 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;

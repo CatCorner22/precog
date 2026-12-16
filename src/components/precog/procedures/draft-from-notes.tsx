@@ -3,16 +3,13 @@ import { Loader2, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { fieldCls } from "@/components/ui/field-classes";
-import { ruleBasedReason, UNCHECKED_MODEL_NOTE } from "@/components/precog/builder/model-status";
 import { DRAFT_NOTES_MAX, type ProcedureDraft } from "@/lib/precog/procedures/draft";
 import { draftProcedureSteps } from "@/lib/precog/procedures/draft-server";
 import { PROCEDURE_LIMITS } from "@/lib/precog/procedures/normalize";
 
 /**
  * Rough notes in, numbered steps out. The owner reads the draft and chooses
- * to add it; nothing reaches the procedure until then, and the added steps
- * are marked as AI drafts until a person edits them or verifies the
- * procedure.
+ * to add it; nothing reaches the procedure until then.
  */
 export function DraftFromNotes({
   title,
@@ -60,10 +57,6 @@ export function DraftFromNotes({
     );
   }
 
-  const reason =
-    result?.source === "local" && result.modelStatus
-      ? ruleBasedReason(result.source, result.modelStatus, result.dailyLimit)
-      : null;
   return (
     <section
       aria-labelledby="draft-notes-title"
@@ -115,16 +108,8 @@ export function DraftFromNotes({
       {result && (
         <div className="space-y-2 text-sm" aria-live="polite">
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-subtle">
-            <Badge variant={result.source === "model" ? "accent" : "default"}>
-              {result.source === "model"
-                ? ["Voyager", result.model].filter(Boolean).join(" · ")
-                : "From your notes"}
-            </Badge>
-            {reason && <span>{reason}</span>}
+            <Badge variant="default">From your notes</Badge>
           </div>
-          {result.source === "model" && (
-            <p className="text-xs text-subtle">{UNCHECKED_MODEL_NOTE}</p>
-          )}
           {result.steps.length === 0 ? (
             <p className="text-xs text-muted">Precog found no steps in these notes.</p>
           ) : (
