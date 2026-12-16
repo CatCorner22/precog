@@ -24,9 +24,9 @@ import { DEFAULT_COACH_QUESTION, localBrief } from "./local-brief";
 
 /**
  * What the coach's server function does, apart from the transport: read the
- * request, build the rules brief for this business, have the model select complete statements
- * when this caller may use the model, and say in the warnings when it could
- * not. pioneer-server.ts wraps these two functions in the server function.
+ * request, build the rules brief for this business, and select highlights
+ * from it with the model when this caller may use the model. pioneer-server.ts
+ * wraps these functions in its server functions.
  */
 
 /** What the coach screen sends. */
@@ -127,27 +127,23 @@ export function readPioneerRequest(input: PioneerCoachInput): PioneerRequestData
 }
 
 /**
- * The brief for one validated request. The rules brief is always built first
- * and the model only selects complete statements, so both paths carry the same
- * decisions, evidence and warnings for this business.
+ * The rules brief for one validated request. The model never writes it;
+ * selectPioneerHighlights only marks its complete statements afterwards.
  */
 export async function answerPioneer(
   data: PioneerRequestData,
-  access: LlmAccess,
 ): Promise<PioneerCoachResult | PioneerCoachError> {
-  const model = access.model;
   const question = data.question || DEFAULT_COACH_QUESTION;
   const ctx: ToolContext = { profile: data.profile, question, today: data.today };
 
   try {
     const local = localBrief(question, ctx, data.profile);
-    const result =
-      model === "allowed"
-        ? await runModelAgentLoop(local, access)
-        : { ...local, modelStatus: "not-asked" as const, highlightIds: [] as readonly string[] };
+    const result = {
+      ...local,
+      modelStatus: "not-asked" as const,
+      highlightIds: [] as readonly string[],
+    };
     const warnings = [...result.brief.chickenLittleWarnings];
-    const why = modelWarning(model, result);
-    if (why) warnings.push(why);
 
     return {
       ok: true,
@@ -216,7 +212,7 @@ function modelWarning(model: ModelAccess, outcome: ModelOutcome): string | null 
 export async function answerPioneerRules(
   data: PioneerRequestData,
 ): Promise<PioneerCoachResult | PioneerCoachError> {
-  return answerPioneer(data, { userId: null, model: "not_configured" });
+  return answerPioneer(data);
 }
 
 /** Ids only. The screen applies them when the fingerprint still matches the painted brief. */
