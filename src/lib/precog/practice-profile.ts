@@ -64,6 +64,7 @@ import { normalizeSetupAnswers, type SetupAnswers } from "./onboarding/setup-ans
 import { normalizeOnboardingFacts, type OnboardingFacts } from "./onboarding/decision-model";
 import { trimDecisions } from "./decisions/trim";
 import { normalizeMoneyChecks, type MoneyChecksState } from "./money-checks/profile-state";
+import { normalizePhysicalRisk, type PhysicalRiskInput } from "./physical-risk";
 
 /**
  * One business: what it is, the owner's own team, map and register (or null
@@ -72,6 +73,7 @@ import { normalizeMoneyChecks, type MoneyChecksState } from "./money-checks/prof
  * through, and this browser's portfolio of businesses.
  */
 export interface PracticeProfile {
+  physicalRisk?: PhysicalRiskInput;
   /** Account that owns this row when it was opened from a shared portfolio. */
   ownerUserId?: string;
   practiceName: string;
@@ -423,6 +425,7 @@ export function normalizeProfile(
   const setupControlsWithdrawn = normalizeSetupControlsWithdrawn(parsed.setupControlsWithdrawn);
   const onboardingFacts = normalizeOnboardingFacts(parsed.onboardingFacts);
   const moneyChecks = normalizeMoneyChecks(parsed.moneyChecks);
+  const physicalRisk = normalizePhysicalRisk(parsed.physicalRisk);
   const dualRelease = mergeDualReleasePolicy(
     resolveTemplate({
       industry,
@@ -462,6 +465,7 @@ export function normalizeProfile(
         : (options.onboardingCompleteFallback ?? true),
     ...(onboardingFacts ? { onboardingFacts } : {}),
     ...(moneyChecks ? { moneyChecks } : {}),
+    ...(physicalRisk ? { physicalRisk } : {}),
     customProcesses,
     customPeople,
     customKnowledge,
@@ -946,6 +950,7 @@ export function hasUserWork(profile: PracticeProfile): boolean {
     profile.customPeople ||
     profile.customKnowledge?.length ||
     profile.customRelations?.length ||
+    profile.physicalRisk ||
     profile.decisions.length ||
     profile.moneyChecks?.ledger.length ||
     profile.moneyChecks?.reconciliationSignoffs.length ||
@@ -1156,6 +1161,9 @@ export function writePortfolioEntry(
     businessId: id,
     ...(profile.moneyChecks !== undefined
       ? { moneyChecks: normalizeMoneyChecks(profile.moneyChecks) }
+      : {}),
+    ...(profile.physicalRisk !== undefined
+      ? { physicalRisk: normalizePhysicalRisk(profile.physicalRisk) }
       : {}),
   };
   return writeLocal(PORTFOLIO_KEY, JSON.stringify(all), storage) ? "saved" : "refused";

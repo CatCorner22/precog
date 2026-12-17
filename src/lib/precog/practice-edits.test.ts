@@ -119,6 +119,10 @@ const CASES: Record<
     ) => PracticeProfile;
   }
 > = {
+  setPhysicalRisk: {
+    run: (e) => e.setPhysicalRisk({ pipeMaterial: "pvc", pipeAge: 12 }),
+    expected: (p) => ({ ...p, physicalRisk: { pipeMaterial: "pvc", pipeAge: 12 } }),
+  },
   setPracticeName: {
     run: (e) => e.setPracticeName("Ruiz Dental", undefined),
     expected: (p) => withPracticeName(p, "Ruiz Dental", undefined),
@@ -344,10 +348,10 @@ describe("makeProfileEdits", () => {
     vi.useRealTimers();
   });
 
-  it("returns the 33 edits of PracticeActions and nothing else", () => {
+  it("returns the 35 edits of PracticeActions and nothing else", () => {
     const { edits } = harness(defaultProfile("dental"));
     expect(Object.keys(edits).sort()).toEqual([...EDIT_NAMES].sort());
-    expect(EDIT_NAMES).toHaveLength(33);
+    expect(EDIT_NAMES).toHaveLength(35);
   });
 
   it.each(EDIT_NAMES)("%s dispatches what its profile-actions function returns", (name) => {
