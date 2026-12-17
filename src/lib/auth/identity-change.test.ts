@@ -52,13 +52,13 @@ describe("identity generation barrier", () => {
     });
   });
 
-  it("locks immediately and does not revive old requests after a cancelled sign-in", async () => {
+  it("locks immediately and does not revive old requests after a cancelled sign-out", async () => {
     const { as } = await openTabs(1);
     as(0, (tab) => {
       tab.setDisplayedAccount("A");
       const old = tab.identitySnapshot();
-      tab.beginIdentityChange("signing-in");
-      expect(tab.identityLockReason()).toBe("signing-in");
+      tab.beginIdentityChange("signing-out");
+      expect(tab.identityLockReason()).toBe("signing-out");
       tab.cancelIdentityChange();
       expect(tab.identityLockReason()).toBeNull();
       expect(tab.identityUnchanged(old)).toBe(false);
@@ -67,12 +67,12 @@ describe("identity generation barrier", () => {
 });
 
 describe("other tabs", () => {
-  it("unlock again when a sign-in in another tab is cancelled", async () => {
+  it("unlock again when a sign-out in another tab is cancelled", async () => {
     const { as } = await openTabs(2);
     as(0, (tab) => tab.setDisplayedAccount("A"));
     as(1, (tab) => tab.setDisplayedAccount("A"));
 
-    as(0, (tab) => tab.beginIdentityChange("signing-in"));
+    as(0, (tab) => tab.beginIdentityChange("signing-out"));
     expect(as(1, (tab) => tab.identityLockReason())).toBe("other-tab");
 
     as(0, (tab) => tab.cancelIdentityChange());
@@ -85,11 +85,8 @@ describe("other tabs", () => {
     as(0, (tab) => tab.setDisplayedAccount("A"));
     as(1, (tab) => tab.setDisplayedAccount("A"));
 
-    as(0, (tab) => tab.beginIdentityChange("signing-in"));
-    as(0, (tab) => {
-      tab.finishIdentityChange();
-      tab.setDisplayedAccount("B");
-    });
+    as(0, (tab) => tab.beginIdentityChange("signing-out"));
+    as(0, (tab) => tab.setDisplayedAccount(null));
     expect(as(1, (tab) => tab.identityLockReason())).toBe("changed");
 
     // A later cancel elsewhere does not unlock a tab whose account is stale.
@@ -101,10 +98,10 @@ describe("other tabs", () => {
     const { as } = await openTabs(3);
     as(0, (tab) => tab.setDisplayedAccount("A"));
     as(1, (tab) => tab.setDisplayedAccount("A"));
-    // Tab 1 opens the sign-in page and never reports a cancel.
-    as(1, (tab) => tab.beginIdentityChange("signing-in"));
+    // Tab 1 starts signing out and never reports a cancel.
+    as(1, (tab) => tab.beginIdentityChange("signing-out"));
     expect(as(0, (tab) => tab.identityLockReason())).toBe("other-tab");
-    // The customer comes back without signing in: a fresh page shows account A.
+    // The customer stays signed in: a fresh page shows account A.
     as(2, (tab) => tab.setDisplayedAccount("A"));
     expect(as(0, (tab) => tab.identityLockReason())).toBeNull();
   });
@@ -135,8 +132,8 @@ describe("exit hooks", () => {
     await as(0, async (tab) => {
       const check = vi.fn(async () => false);
       const remove = tab.registerExitCheck(check);
-      expect(await tab.runExitCheck("sign-in")).toBe(false);
-      expect(check).toHaveBeenCalledWith("sign-in");
+      expect(await tab.runExitCheck("sign-out")).toBe(false);
+      expect(check).toHaveBeenCalledWith("sign-out");
       expect(tab.identityLockReason()).toBeNull();
       remove();
       expect(await tab.runExitCheck("sign-out")).toBe(true);

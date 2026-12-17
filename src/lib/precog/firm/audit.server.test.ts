@@ -8,7 +8,6 @@ vi.mock("@/lib/observability/report.server", () => ({ reportServerError: report.
 const {
   insertAudit,
   insertAudits,
-  listFirmActivity,
   purgeExpiredAudit,
   recordAudit,
   recordAuditForAccount,
@@ -78,8 +77,11 @@ describe("the activity log", () => {
       },
       { firm_user_id: "fo", actor_name: "", event: "plan_changed", business_id: null },
     ]);
-    const [newest] = await listFirmActivity(db.sql, "fo");
-    expect(newest).toMatchObject({ event: "plan_changed", actorName: "", detail: {} });
+    const [newest] = await db.sql<{ event: string; actor_name: string; detail: unknown }>`
+      select event, actor_name, detail from firm_audit_log where firm_user_id = 'fo'
+      order by occurred_at desc, id desc limit 1
+    `;
+    expect(newest).toEqual({ event: "plan_changed", actor_name: "", detail: {} });
   });
 
   it("writes several rows in one statement, in order, as one at a time would", async () => {

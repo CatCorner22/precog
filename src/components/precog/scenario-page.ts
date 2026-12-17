@@ -9,7 +9,7 @@ import { citingCaseStats, isOwnSector, type CaseStudy } from "@/lib/precog/evide
 import { casesBehindScenario } from "@/lib/precog/evidence/scenario-cases";
 import { dateAfter } from "@/lib/precog/dates";
 import { count } from "@/lib/precog/text";
-import { formatEstimateUsdDelta, formatUsd, formatUsdDelta } from "@/lib/utils";
+import { formatUsd, formatUsdDelta } from "@/lib/utils";
 import { scenarioRuleIds } from "@/lib/precog/scenario-watch";
 export { scenarioRuleIds, scenarioWatch, teamClosesPath } from "@/lib/precog/scenario-watch";
 export type { ScenarioWatch } from "@/lib/precog/scenario-watch";
@@ -77,11 +77,6 @@ export function scenarioCases(
 export function deltaTone(delta: number): "ok" | "danger" | "muted" {
   const whole = Math.round(delta);
   return whole < 0 ? "ok" : whole > 0 ? "danger" : "muted";
-}
-
-/** A change in scenario dollars: "about -$1,200", "about +$300", or "no change". */
-export function formatMoneyChange(delta: number): string {
-  return Math.round(delta) === 0 ? "no change" : formatEstimateUsdDelta(delta);
 }
 
 /**

@@ -167,7 +167,7 @@ describe("applyDecisionReview", () => {
 
     expect(next.status).toBe("open");
     expect(next.reviewBy).toBe("2025-02-14");
-    expect(next.reviews).toEqual([...original.reviews!, review("still_open")]);
+    expect(next.reviews).toEqual([...original.reviews!, review("still_open", at)]);
   });
 });
 
