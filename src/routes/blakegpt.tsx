@@ -30,7 +30,7 @@ const modules = [
   },
   {
     name: "Compliance desk",
-    description: "Cited Tennessee and federal rules for the dental office.",
+    description: "Search 255 cited Tennessee and federal rule cards for the dental office.",
     action: "Open the desk",
     href: "/desk",
   },
@@ -39,6 +39,24 @@ const modules = [
     description: "Check study numbers, design flaws, and evidence grades.",
     action: "Open the evaluator",
     href: "/evidence",
+  },
+  {
+    name: "Practice desk",
+    description: "Operating functions, SOPs, controls, and metrics for a dental practice.",
+    action: "Open the reference",
+    href: "/practice",
+  },
+  {
+    name: "Each license",
+    description: "What each Tennessee dental license may do, with cited rules and cautions.",
+    action: "Open licenses",
+    href: "/licenses",
+  },
+  {
+    name: "Office map",
+    description: "See how each license and office area connects to cited compliance topics.",
+    action: "Open office map",
+    href: "/map",
   },
 ];
 
@@ -76,7 +94,7 @@ function BlakeGPTHome() {
 
       <section
         aria-label="BlakeGPT modules"
-        className="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-3"
+        className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
       >
         {modules.map((module) => (
           <article

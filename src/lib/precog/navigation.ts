@@ -143,7 +143,7 @@ export type NavTarget = TabId | AliasId | RouteAliasId;
 /**
  * How a panel asks the shell to open another tab, optionally focused on one
  * item. The tab is a string because some come from data (advisor answers,
- * coach tools); the shell checks it with `isNavTarget` and reports a miss.
+ * coach tools); the shell checks it with `resolveNavTarget` and reports a miss.
  */
 export type NavFn = (tab: string, id?: string) => void;
 
@@ -181,10 +181,6 @@ export function isTabId(value: unknown): value is TabId {
 
 export function isAliasId(value: unknown): value is AliasId {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(TAB_ALIASES, value);
-}
-
-export function isNavTarget(value: unknown): value is NavTarget {
-  return isTabId(value) || isAliasId(value) || isRouteAliasId(value);
 }
 
 /**
