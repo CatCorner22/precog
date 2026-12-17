@@ -196,6 +196,19 @@ const CASES: Record<
         },
       ]),
   },
+  setMoneyChecks: {
+    run: (e) =>
+      e.setMoneyChecks(() => ({
+        ledger: [],
+        reconciliationSignoffs: [],
+        channelSignoffs: [],
+        lastRun: TODAY,
+      })),
+    expected: (p) => ({
+      ...p,
+      moneyChecks: { ledger: [], reconciliationSignoffs: [], channelSignoffs: [], lastRun: TODAY },
+    }),
+  },
   setAccessReconciliation: {
     run: (e) => e.setAccessReconciliation(reconciliation),
     expected: (p) => withAccessReconciliation(p, reconciliation),
