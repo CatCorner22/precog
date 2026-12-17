@@ -269,15 +269,27 @@
  * to 929 KB, the next whole KB above the measurement plus 2 KB of CI
  * variation. The reference Markdown and benchmark source remain server-only.
  *
- * 2026-11-19: the lazy Money checks screen adds about 7.9 KB gzipped,
- * plus about 0.5 KB in practice-profile for money-check normalization.
- * Raise only the total budget from 929 KB to 940 KB for this screen;
- * the 118 KB largest-chunk budget stays unchanged.
- *
  * 2026-11-19: combining the Study evaluator and Practice desk routes measures
  * 929.4 KB gzipped in 148 chunks. Raise the total budget from 929 KB to
  * 932 KB, the next whole KB above the measurement plus 2 KB of CI variation.
  * The largest chunk remains below 118 KB.
+ *
+ * 2026-11-22: the Compliance desk contents, keyword index and section
+ * sub-buttons, and the new Office map route, add 3.6 KB gzipped, measured
+ * 935.6 KB. Total budget raised from 932 KB to 940 KB.
+ *
+ * 2026-12-07: merging origin/main at 408944c6 with Before it bites
+ * (25 blind-spot entries with their checks, fixes and sources, the
+ * head-count thresholds, and the answer buttons) measures 948.9 KB gzipped
+ * in 151 chunks, 8.9 KB over main's 940 KB budget. Total budget raised from
+ * 940 KB to 951 KB, the next whole KB above the measured size plus 2 KB of
+ * CI variation. The largest chunk stays under 118 KB.
+ *
+ * 2026-12-16: merging origin/main with the forensic money checks 6/11
+ * (five more odd-transaction tests) measures 951.3 KB gzipped in 151 chunks,
+ * 0.3 KB over the 951 KB budget. Total budget raised from 951 KB to 954 KB,
+ * the next whole KB above the measured size plus 2 KB of CI variation. The
+ * largest chunk stays under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -293,10 +305,7 @@ const ASSETS = join(process.cwd(), ".vercel", "output", "static", "assets");
 // the largest chunk was unchanged.
 const BUDGET = {
   largestChunkGzipBytes: 118 * 1024,
-  // 2026-11-19: Voyager's read-only money tools and saved skipped-check
-  // metadata, combined with latest main's reference routes, measure
-  // 942.1 KB total. Allow the next whole KB plus 2 KB of CI variation.
-  totalGzipBytes: 945 * 1024,
+  totalGzipBytes: 954 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;

@@ -97,9 +97,7 @@ export function ProcedureEditor({
     const kept = draft.steps.filter(stepHasContent);
     const added = d.steps
       .slice(0, PROCEDURE_LIMITS.steps - kept.length)
-      .map((text) =>
-        d.source === "model" ? { ...newStep(text), aiDrafted: true as const } : newStep(text),
-      );
+      .map((text) => newStep(text));
     setDraft((prev) => ({
       ...prev,
       steps: [...kept, ...added],

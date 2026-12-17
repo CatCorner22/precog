@@ -87,7 +87,7 @@ describe("domain invariants", () => {
     assert.equal("injected" in records[0], false);
     assert.equal(records[1].amount, 0);
     assert.equal(records[1].observedAt, "");
-    const asOf = new Date("2026-09-20T00:00:00.000Z");
+    const asOf = new Date(2026, 8, 20, 12);
     assert.deepEqual(valueEvidence.summarizeValueEvidence(records, asOf), {
       total: 2,
       verified: 1,
@@ -264,14 +264,14 @@ describe("domain invariants", () => {
             verified: true,
           },
         ],
-        asOf: new Date("2026-09-22T00:00:00.000Z"),
+        asOf: new Date(2026, 8, 22, 12),
       },
       {
         profile: archivedProfile,
         powerMap: archivedMap,
         valueCase: archivedValue,
         evidence: [],
-        asOf: new Date("2026-01-01T00:00:00.000Z"),
+        asOf: new Date(2026, 0, 1, 12),
       },
     );
     assert.equal(comparison.teamSizeDelta, 2);
@@ -316,14 +316,14 @@ describe("domain invariants", () => {
         powerMap: currentMap,
         valueCase: currentValue,
         evidence: agingEvidence,
-        asOf: new Date("2026-09-22T00:00:00.000Z"),
+        asOf: new Date(2026, 8, 22, 12),
       },
       {
         profile: archivedProfile,
         powerMap: archivedMap,
         valueCase: archivedValue,
         evidence: agingEvidence,
-        asOf: new Date("2025-06-01T00:00:00.000Z"),
+        asOf: new Date(2025, 5, 1, 12),
       },
     );
     assert.equal(agingComparison.evidenceReadinessDelta, -100);

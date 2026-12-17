@@ -72,6 +72,8 @@ export async function openTestDb(): Promise<TestDb> {
     ? new PGlite({ parsers: DB_TYPE_PARSERS, loadDataDir: template })
     : await freshMigratedPglite();
   await pg.waitReady;
+  // Pin the session clock to UTC so the database never reads a day from the host's zone.
+  await pg.query("set time zone 'UTC'");
   return {
     pg,
     sql: pgliteSql(pg),

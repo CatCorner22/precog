@@ -18,13 +18,6 @@ export const EVIDENCE_STATUS_LABEL: Record<ExecutionStatus, string> = {
  */
 export const EVIDENCE_PAGE_LIMIT = 250;
 
-/** Each evidence-log run of a month by its id, for `evidenceLogLine`. */
-export function evidenceStatuses(
-  entries: readonly Pick<ControlExecution, "id" | "status">[],
-): Map<string, ExecutionStatus> {
-  return new Map(entries.map((e) => [e.id, e.status]));
-}
-
 /** One page of a month's evidence log, as `getControlExecutionLog` answers it. */
 export interface EvidencePage {
   entries: readonly Pick<ControlExecution, "id" | "status">[];

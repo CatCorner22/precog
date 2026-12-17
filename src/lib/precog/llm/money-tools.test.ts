@@ -3,9 +3,14 @@ import { defaultProfile } from "../practice-profile";
 import { normalizeMoneyChecks, withMoneyRun } from "../money-checks/profile-state";
 import { LOOKBACK_DAYS, MATCH_DAYS, BANK_DUE_DAYS } from "../money-checks/detect";
 import { moneyTools, moneyModelTools, moneyCheckKeys } from "./money-tools";
-import { executeTool, planTools, TOOL_CATALOG } from "./tools";
+import { executeTools, planTools, type ToolContext } from "./tools";
+import { ALL_TOOL_NAMES } from "@/test/fixtures";
 import { parsePioneerInput } from "../public-inputs";
 import { pioneerProfileFrom } from "../coach/pioneer-profile";
+
+function executeTool(name: (typeof ALL_TOOL_NAMES)[number], ctx: ToolContext) {
+  return executeTools([name], ctx)[0]!;
+}
 
 const today = "2026-11-19";
 const base = () => defaultProfile("general");
@@ -149,7 +154,7 @@ describe("money tools", () => {
     expect(profile).toEqual(before);
   });
   it("registers both tools, exports model schemas and routes money questions deterministically", () => {
-    const names = TOOL_CATALOG.map((t) => t.name);
+    const names = ALL_TOOL_NAMES;
     for (const tool of ["money_checks_summary", "explain_money_check"] as const) {
       expect(names.filter((n) => n === tool)).toHaveLength(1);
       expect(planTools("Explain the unmatched_bank_line money check")).toContain(tool);
