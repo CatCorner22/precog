@@ -2,7 +2,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { inTransaction, toSql } from "@/lib/sql-transaction";
 import type { Sql } from "@/lib/db";
 import { openSafetyDb, type SafetyDb } from "@/test/safety-db";
-import { deleteAccountRows, exportAccountRows } from "../../account-store";
+import { exportWholeAccount } from "@/test/account-export";
+import { deleteAccountRows } from "../../account-store";
 import { executeControlCommand, listControlExecutionChain, listControlExecutions } from "./store";
 let db: SafetyDb;
 const record = (runId = "check_a") => ({
@@ -162,7 +163,7 @@ describe("account-scoped control execution log", () => {
   });
   it("exports the full record and cascades hard business deletion", async () => {
     await run();
-    const exported = await exportAccountRows(db.sql, "owner");
+    const exported = await exportWholeAccount(db.sql, "owner");
     expect(exported.controlExecutions).toHaveLength(1);
     expect(exported.controlExecutions[0].record.history[0].actor.id).toBe("prep");
     await db.sql`delete from businesses where user_id='owner' and id='biz_1'`;

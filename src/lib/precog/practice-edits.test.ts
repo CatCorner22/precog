@@ -27,6 +27,7 @@ import {
   withIntegrationDriftSummary,
   withKnowledge,
   withLeaversConfirmed,
+  withBlindSpotAnswered,
   withMapHealth,
   withMapLayout,
   withMapVersion,
@@ -228,6 +229,10 @@ const CASES: Record<
   confirmLeaverAccess: {
     run: (e) => e.confirmLeaverAccess(["chk_1"]),
     expected: (p) => withLeaversConfirmed(p, ["chk_1"], TODAY),
+  },
+  answerBlindSpot: {
+    run: (e) => e.answerBlindSpot("digital-keys", "not_yet"),
+    expected: (p) => withBlindSpotAnswered(p, "digital-keys", "not_yet", TODAY),
   },
   setCustomProcesses: {
     run: (e) => e.setCustomProcesses((list) => list.slice(1)),

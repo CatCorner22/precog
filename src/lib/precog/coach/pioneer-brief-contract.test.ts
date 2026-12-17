@@ -143,10 +143,11 @@ describe("Pioneer brief contract", () => {
           expect(step?.detail).toMatch(
             new RegExp(`^${brief.decisions.length} recommended moves\\b`),
           );
-          const answer = await answerPioneer(
-            { question, profile: sampleProfile(industry), today: TODAY },
-            { userId: "contract-test", model: "not_configured" },
-          );
+          const answer = await answerPioneer({
+            question,
+            profile: sampleProfile(industry),
+            today: TODAY,
+          });
           if (!answer.ok) throw new Error(answer.error);
           expect(
             JSON.stringify({
