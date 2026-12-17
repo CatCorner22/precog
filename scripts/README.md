@@ -30,6 +30,18 @@ Each needs a local disposable Postgres in `DATABASE_URL` and its own opt-in flag
 
 ## Browser suites
 
+`node scripts/e2e-physical-risk.mjs <base-url>` runs locally, signed out: enter the
+optional building/pipe inputs under What could happen, see bands and reload to
+verify guest persistence. `E2E_PHYSICAL_SCREENSHOT=<path>` captures the saved card.
+It uses `lib/e2e.mjs` and is an opt-in local suite, not a CI job.
+
+`e2e-transcript-check.mjs` is an opt-in local authenticated suite using the same
+isolated Postgres, signed-session fixture and compiled server as account safety
+(`PRECOG_AUTH_TEST=1`, `DATABASE_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`). It
+compares the committed transcript fixtures, checks all four difference types and
+positions, and verifies no upload or persistence. `E2E_TRANSCRIPT_SCREENSHOT=<path>`
+captures the comparison. It is not a CI job.
+
 Each takes the base URL as its first argument (default `http://127.0.0.1:8080/`)
 and needs `npx playwright install --with-deps chromium` once.
 
@@ -43,6 +55,11 @@ and needs `npx playwright install --with-deps chromium` once.
 | `e2e-save-safety.mjs`    | `npm run e2e:save-safety` (CI `account-safety`)    | Edits survive a failed account load, a save meeting a newer release, a refused business list and full browser storage.       |
 | `serve-built-test.mjs`   | CI `account-safety`                                | Serves the compiled Vercel handler on port 8080 for the suites above.                                                        |
 | `lib/`                   | the suites                                         | `e2e.mjs` (browser page, waits, storage key), `steps.mjs` (step log, `eventually`), `server-fn-id.mjs`, `auth-test-env.mjs`. |
+
+`node scripts/e2e-money-checks.mjs [baseUrl]` runs the guest Money checks flow:
+uploads the committed CSV fixtures, runs checks, validates and saves an explanation,
+then reloads to confirm persistence without raw rows. Run locally with a dev server;
+`E2E_MONEY_SCREENSHOT` optionally saves the verified screen as a PNG.
 
 ## Platform tools
 

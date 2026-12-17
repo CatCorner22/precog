@@ -75,6 +75,8 @@ export function teamTemplate(
 /** Every Pioneer tool name; `satisfies` fails the typecheck when one is added or dropped. */
 export const ALL_TOOL_NAMES = Object.keys({
   get_practice_snapshot: true,
+  money_checks_summary: true,
+  explain_money_check: true,
   get_coso_assessment: true,
   get_residual_portfolio: true,
   get_knowledge_spofs: true,

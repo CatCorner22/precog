@@ -69,6 +69,7 @@ import {
   type DecisionInput,
 } from "./profile-actions";
 import { localDateKey } from "./dates";
+import { normalizePhysicalRisk } from "./physical-risk";
 import type { Place, Procedure, ProcedureProof } from "./procedures/types";
 import type { VerifyingAccount } from "./procedures/lifecycle";
 
@@ -129,6 +130,10 @@ export function makeProfileEdits({
     setProfile((p) => withRiskVariables(p, resolveUpdate(v, p.riskVariables)));
   };
 
+  const setPhysicalRisk = (v: PracticeProfile["physicalRisk"]) => {
+    setProfile((p) => ({ ...p, physicalRisk: normalizePhysicalRisk(v) }));
+  };
+
   const setDualRelease = (v: SetStateAction<DualReleasePolicy>) => {
     setProfile((p) => withDualRelease(p, resolveUpdate(v, p.dualRelease), new Date()));
   };
@@ -182,6 +187,9 @@ export function makeProfileEdits({
     setProfile(normalizeProfile(next));
   };
 
+  const setMoneyChecks: PracticeActions["setMoneyChecks"] = (v) => {
+    setProfile((p) => ({ ...p, moneyChecks: resolveUpdate(v, p.moneyChecks) }));
+  };
   const setMonthlyReviews = (v: SetStateAction<ReviewRecord[]>) => {
     setProfile((p) => withMonthlyReviews(p, resolveUpdate(v, p.monthlyReviews ?? [])));
   };
@@ -301,6 +309,7 @@ export function makeProfileEdits({
     setIndustry,
     setStaff,
     setRiskVariables,
+    setPhysicalRisk,
     setDualRelease,
     addDecision,
     removeDecision,
@@ -308,6 +317,7 @@ export function makeProfileEdits({
     reviewDecision,
     replaceProfile,
     setMonthlyReviews,
+    setMoneyChecks,
     setAccessReconciliation,
     setIntegrationDriftFromQbo,
     markReportSent,

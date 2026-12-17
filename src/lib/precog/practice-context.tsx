@@ -107,6 +107,7 @@ export interface PracticeSync {
 
 /** Every way of changing the business. */
 export interface PracticeActions {
+  setMoneyChecks: (v: SetStateAction<PracticeProfile["moneyChecks"]>) => void;
   /**
    * Rename the open business. With `businessId`, only while that business is
    * still the open one, so a late commit never renames the business opened
@@ -116,6 +117,7 @@ export interface PracticeActions {
   setIndustry: (industry: IndustryId) => void;
   setStaff: (staff: SetStateAction<StaffComposition>) => void;
   setRiskVariables: (v: SetStateAction<RiskVariableState>) => void;
+  setPhysicalRisk: (v: PracticeProfile["physicalRisk"]) => void;
   setDualRelease: (v: SetStateAction<DualReleasePolicy>) => void;
   addDecision: (input: DecisionInput) => void;
   removeDecision: (id: string) => void;

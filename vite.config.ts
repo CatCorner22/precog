@@ -141,6 +141,20 @@ const nodeServer = process.env.PRECOG_BUILD_TARGET === "node-server";
 // The dev server starts once `src/router.tsx` and `src/routes/` exist — see
 // AGENTS.md § "First scaffold".
 export default defineConfig(({ command }) => ({
+  // Keep the renderer independently cacheable and the entry below 118 KB gzip.
+  environments: {
+    client: {
+      build: {
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [{ name: "react-dom", test: /node_modules[\\/]react-dom[\\/]/ }],
+            },
+          },
+        },
+      },
+    },
+  },
   server: {
     host: "0.0.0.0",
     port: 8080,

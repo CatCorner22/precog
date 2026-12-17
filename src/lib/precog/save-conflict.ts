@@ -15,6 +15,8 @@ import {
 } from "./practice-profile";
 import { uid } from "./text";
 import { DEFAULT_BUSINESS_ID, isBusinessId } from "./business-id";
+import { normalizeMoneyChecks } from "./money-checks/profile-state";
+import { normalizePhysicalRisk } from "./physical-risk";
 
 export { QUARANTINE_PREFIX, quarantineKey } from "./practice-profile";
 
@@ -237,7 +239,15 @@ export class LocalProfileStore {
       }
     }
     const rev = this.makeRev();
-    const body = JSON.stringify(profile);
+    const body = JSON.stringify({
+      ...profile,
+      ...(profile.moneyChecks !== undefined
+        ? { moneyChecks: normalizeMoneyChecks(profile.moneyChecks) }
+        : {}),
+      ...(profile.physicalRisk !== undefined
+        ? { physicalRisk: normalizePhysicalRisk(profile.physicalRisk) }
+        : {}),
+    });
     const stamped = `{"localRev":${JSON.stringify(rev)},"localBase":${JSON.stringify(base)}${
       body === "{}" ? "}" : `,${body.slice(1)}`
     }`;
