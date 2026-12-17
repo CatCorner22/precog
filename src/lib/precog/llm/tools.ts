@@ -1,8 +1,7 @@
 /**
  * The coach's tools: deterministic facts about one business, plus retrieval
  * and the app's own models. Each tool is a pure function of the profile.
- * TOOLS is the one registry: its keys are the tool names, and the catalog the
- * model reads is derived from it.
+ * TOOLS is the one registry: its keys are the tool names.
  */
 import { describeChunkBasis } from "../rag/corpus";
 import { mapAssessed } from "../builder/map-state";
@@ -47,8 +46,10 @@ import {
 import { formatUsd } from "@/lib/utils";
 import { localDateKey } from "../dates";
 import { DEFAULT_FRAUD_STATS } from "../templates/shared-controls";
+import { moneyTools, moneyToolInfo, moneyQuestionKey } from "./money-tools";
 
 export interface ToolContext {
+  moneyCheckInput?: unknown;
   /** The business being advised. Every tool is a pure function of this. */
   profile?: PracticeProfile;
   /** The owner's question; retrieve_guidance searches the corpus with it. */
@@ -57,12 +58,10 @@ export interface ToolContext {
   today?: string;
 }
 
-/** Runs one tool. A tool that throws reports a fixed sentence; the error is logged. */
-export function executeTool(tool: ToolName, ctx: ToolContext = {}): ToolResult {
-  return runTool(tool, toolInputs(ctx));
-}
-
-/** Runs several tools over one set of inputs: the template, ranking and duty conflicts are worked out once. */
+/**
+ * Runs tools over one set of inputs: the template, ranking and duty conflicts are worked out once.
+ * A tool that throws reports a fixed sentence; the error is logged.
+ */
 export function executeTools(tools: readonly ToolName[], ctx: ToolContext = {}): ToolResult[] {
   const inputs = toolInputs(ctx);
   return tools.map((tool) => runTool(tool, inputs));
@@ -89,11 +88,20 @@ export function planTools(question: string): ToolName[] {
   if (/scenario|timeline|impact|loss|embezzl|fraud|cash|compare/.test(q)) {
     tools.add("compare_scenario_futures");
   }
+  if (
+    /money|bank|books|reconcil|sign.?off|deposit|payment|closed.period|backdat|decision.overdue|sole.money/.test(
+      q,
+    )
+  ) {
+    tools.add("money_checks_summary");
+    tools.add("explain_money_check");
+  }
   return Array.from(tools);
 }
 
 /** The inputs every tool reads, built once per request; the costly ones on first use. */
 interface ToolInputs extends ScenarioToolInput, ContinuityToolInput {
+  moneyCheckInput?: unknown;
   question?: string;
   sodReport(): ReturnType<typeof detectSodConflicts>;
   portfolio(): ReturnType<typeof portfolioSummary>;
@@ -106,6 +114,18 @@ interface ToolSpec {
 }
 
 const TOOLS = {
+  money_checks_summary: {
+    ...moneyToolInfo.money_checks_summary,
+    run: (inputs: ToolInputs) => moneyTools.money_checks_summary.run({}, inputs),
+  },
+  explain_money_check: {
+    ...moneyToolInfo.explain_money_check,
+    run: (inputs: ToolInputs) =>
+      moneyTools.explain_money_check.run(
+        inputs.moneyCheckInput ?? { key: moneyQuestionKey(inputs.question, inputs.profile) },
+        inputs,
+      ),
+  },
   get_practice_snapshot: {
     description: "Business name, team, risk variables, published fraud figures.",
     run: practiceSnapshot,
@@ -193,11 +213,6 @@ const TOOLS = {
   },
 } satisfies Record<ToolName, ToolSpec>;
 
-/** Every tool, as the model's prompt lists them. */
-export const TOOL_CATALOG: { name: ToolName; description: string }[] = (
-  Object.keys(TOOLS) as ToolName[]
-).map((name) => ({ name, description: TOOLS[name].description }));
-
 /** Tools every question plans; the duty conflicts are among them, since any brief may need them. */
 const ALWAYS_PLANNED: ToolName[] = [
   "get_practice_snapshot",
@@ -241,6 +256,7 @@ function toolInputs(ctx: ToolContext): ToolInputs {
   const confirmed = confirmedScenarioIds(profile.decisions, profile.industry);
   return {
     profile,
+    moneyCheckInput: ctx.moneyCheckInput,
     question: ctx.question,
     today: ctx.today ?? localDateKey(new Date()),
     tpl,

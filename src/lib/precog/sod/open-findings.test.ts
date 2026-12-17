@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { resolveTemplate } from "../active-template";
 import { openConflictsByPerson } from "../coach/local-brief";
 import { INDUSTRIES } from "../industry";
-import { executeTool } from "../llm/tools";
+import { executeTools } from "../llm/tools";
 import { defaultProfile, type PracticeProfile } from "../practice-profile";
 import { buildControlReportModel } from "../report/build-control-report";
 import { buildStartHereModel } from "../start-here/model";
@@ -199,7 +199,7 @@ describe("one open count on every screen", () => {
       const rules = ruleIdsOf(openFindings(report.sod.conflicts, partial)).sort();
       const coach = openConflictsByPerson(profile, tpl).flatMap((p) => p.conflicts);
       expect(ruleIdsOf(coach).sort()).toEqual(rules);
-      const evidence = executeTool("get_case_evidence", { profile });
+      const evidence = executeTools(["get_case_evidence"], { profile })[0];
       expect([...(evidence.data as { openRuleIds: string[] }).openRuleIds].sort()).toEqual(rules);
     });
   }

@@ -11,6 +11,7 @@ import type { RiskVariableState } from "./scoring/dynamic-variables";
 import type { DualReleasePolicy } from "./controls/dual-release";
 import type { AccessReconciliation } from "./firm/reconcile";
 import type { IndustryId } from "./industry";
+import type { BlindSpotAnswer } from "./blind-spots/answers";
 import type { IntegrationDrift } from "./integrations/qbo/model";
 import { resolveTemplate } from "./active-template";
 import {
@@ -41,6 +42,7 @@ import {
   withIndustry,
   withKnowledge,
   withLeaversConfirmed,
+  withBlindSpotAnswered,
   withMapHealth,
   withMapLayout,
   withMapVersion,
@@ -176,11 +178,18 @@ export function makeProfileEdits({
     setProfile((p) => withLeaversConfirmed(p, checkIds, localDateKey(new Date())));
   };
 
+  const answerBlindSpot = (id: string, answer: BlindSpotAnswer) => {
+    setProfile((p) => withBlindSpotAnswered(p, id, answer, localDateKey(new Date())));
+  };
+
   const replaceProfile = (next: PracticeProfile) => {
     clearHistory();
     setProfile(normalizeProfile(next));
   };
 
+  const setMoneyChecks: PracticeActions["setMoneyChecks"] = (v) => {
+    setProfile((p) => ({ ...p, moneyChecks: resolveUpdate(v, p.moneyChecks) }));
+  };
   const setMonthlyReviews = (v: SetStateAction<ReviewRecord[]>) => {
     setProfile((p) => withMonthlyReviews(p, resolveUpdate(v, p.monthlyReviews ?? [])));
   };
@@ -308,11 +317,13 @@ export function makeProfileEdits({
     reviewDecision,
     replaceProfile,
     setMonthlyReviews,
+    setMoneyChecks,
     setAccessReconciliation,
     setIntegrationDriftFromQbo,
     markReportSent,
     resetProfile,
     confirmLeaverAccess,
+    answerBlindSpot,
     setCustomProcesses,
     setCustomPeople,
     setCustomKnowledge,

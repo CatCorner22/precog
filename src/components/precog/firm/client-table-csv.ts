@@ -230,16 +230,6 @@ function urgencyValue(client: ClientEngagementRow, today: string): number {
 }
 
 /**
- * "{N} need you now: {O} with last month overdue, {E} with exceptions, {R}
- * with nothing recorded this month, {K} versions awaiting review." A reason
- * no client has is left out; with none, "No client needs you now."
- */
-export function clientUrgencyText(clients: readonly ClientEngagementRow[], today: string): string {
-  const { before, awaiting, after } = clientUrgency(clients, today);
-  return `${before}${awaiting ?? ""}${after}`;
-}
-
-/**
  * The urgency line in three pieces, so the page can link the versions
  * awaiting review to the version: the text before them, "{K} versions
  * awaiting review" (null when none waits) and the text after them.
