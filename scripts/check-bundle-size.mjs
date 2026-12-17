@@ -305,7 +305,10 @@ const ASSETS = join(process.cwd(), ".vercel", "output", "static", "assets");
 // the largest chunk was unchanged.
 const BUDGET = {
   largestChunkGzipBytes: 118 * 1024,
-  totalGzipBytes: 954 * 1024,
+  // 2026-12-17: the combined money checks, controls, transcript and physical
+  // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
+  // Follow the existing next whole KB + 2 KB allowance for CI variation.
+  totalGzipBytes: 979 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
