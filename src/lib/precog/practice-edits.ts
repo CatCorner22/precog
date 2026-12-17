@@ -11,6 +11,7 @@ import type { RiskVariableState } from "./scoring/dynamic-variables";
 import type { DualReleasePolicy } from "./controls/dual-release";
 import type { AccessReconciliation } from "./firm/reconcile";
 import type { IndustryId } from "./industry";
+import type { BlindSpotAnswer } from "./blind-spots/answers";
 import type { IntegrationDrift } from "./integrations/qbo/model";
 import { resolveTemplate } from "./active-template";
 import {
@@ -41,6 +42,7 @@ import {
   withIndustry,
   withKnowledge,
   withLeaversConfirmed,
+  withBlindSpotAnswered,
   withMapHealth,
   withMapLayout,
   withMapVersion,
@@ -67,6 +69,7 @@ import {
   type DecisionInput,
 } from "./profile-actions";
 import { localDateKey } from "./dates";
+import { normalizePhysicalRisk } from "./physical-risk";
 import type { Place, Procedure, ProcedureProof } from "./procedures/types";
 import type { VerifyingAccount } from "./procedures/lifecycle";
 
@@ -127,6 +130,10 @@ export function makeProfileEdits({
     setProfile((p) => withRiskVariables(p, resolveUpdate(v, p.riskVariables)));
   };
 
+  const setPhysicalRisk = (v: PracticeProfile["physicalRisk"]) => {
+    setProfile((p) => ({ ...p, physicalRisk: normalizePhysicalRisk(v) }));
+  };
+
   const setDualRelease = (v: SetStateAction<DualReleasePolicy>) => {
     setProfile((p) => withDualRelease(p, resolveUpdate(v, p.dualRelease), new Date()));
   };
@@ -171,11 +178,18 @@ export function makeProfileEdits({
     setProfile((p) => withLeaversConfirmed(p, checkIds, localDateKey(new Date())));
   };
 
+  const answerBlindSpot = (id: string, answer: BlindSpotAnswer) => {
+    setProfile((p) => withBlindSpotAnswered(p, id, answer, localDateKey(new Date())));
+  };
+
   const replaceProfile = (next: PracticeProfile) => {
     clearHistory();
     setProfile(normalizeProfile(next));
   };
 
+  const setMoneyChecks: PracticeActions["setMoneyChecks"] = (v) => {
+    setProfile((p) => ({ ...p, moneyChecks: resolveUpdate(v, p.moneyChecks) }));
+  };
   const setMonthlyReviews = (v: SetStateAction<ReviewRecord[]>) => {
     setProfile((p) => withMonthlyReviews(p, resolveUpdate(v, p.monthlyReviews ?? [])));
   };
@@ -295,6 +309,7 @@ export function makeProfileEdits({
     setIndustry,
     setStaff,
     setRiskVariables,
+    setPhysicalRisk,
     setDualRelease,
     addDecision,
     removeDecision,
@@ -302,11 +317,13 @@ export function makeProfileEdits({
     reviewDecision,
     replaceProfile,
     setMonthlyReviews,
+    setMoneyChecks,
     setAccessReconciliation,
     setIntegrationDriftFromQbo,
     markReportSent,
     resetProfile,
     confirmLeaverAccess,
+    answerBlindSpot,
     setCustomProcesses,
     setCustomPeople,
     setCustomKnowledge,

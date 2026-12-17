@@ -27,6 +27,7 @@ import {
   withIntegrationDriftSummary,
   withKnowledge,
   withLeaversConfirmed,
+  withBlindSpotAnswered,
   withMapHealth,
   withMapLayout,
   withMapVersion,
@@ -118,6 +119,10 @@ const CASES: Record<
     ) => PracticeProfile;
   }
 > = {
+  setPhysicalRisk: {
+    run: (e) => e.setPhysicalRisk({ pipeMaterial: "pvc", pipeAge: 12 }),
+    expected: (p) => ({ ...p, physicalRisk: { pipeMaterial: "pvc", pipeAge: 12 } }),
+  },
   setPracticeName: {
     run: (e) => e.setPracticeName("Ruiz Dental", undefined),
     expected: (p) => withPracticeName(p, "Ruiz Dental", undefined),
@@ -195,6 +200,19 @@ const CASES: Record<
         },
       ]),
   },
+  setMoneyChecks: {
+    run: (e) =>
+      e.setMoneyChecks(() => ({
+        ledger: [],
+        reconciliationSignoffs: [],
+        channelSignoffs: [],
+        lastRun: TODAY,
+      })),
+    expected: (p) => ({
+      ...p,
+      moneyChecks: { ledger: [], reconciliationSignoffs: [], channelSignoffs: [], lastRun: TODAY },
+    }),
+  },
   setAccessReconciliation: {
     run: (e) => e.setAccessReconciliation(reconciliation),
     expected: (p) => withAccessReconciliation(p, reconciliation),
@@ -215,6 +233,10 @@ const CASES: Record<
   confirmLeaverAccess: {
     run: (e) => e.confirmLeaverAccess(["chk_1"]),
     expected: (p) => withLeaversConfirmed(p, ["chk_1"], TODAY),
+  },
+  answerBlindSpot: {
+    run: (e) => e.answerBlindSpot("digital-keys", "not_yet"),
+    expected: (p) => withBlindSpotAnswered(p, "digital-keys", "not_yet", TODAY),
   },
   setCustomProcesses: {
     run: (e) => e.setCustomProcesses((list) => list.slice(1)),
@@ -326,10 +348,10 @@ describe("makeProfileEdits", () => {
     vi.useRealTimers();
   });
 
-  it("returns the 32 edits of PracticeActions and nothing else", () => {
+  it("returns the 35 edits of PracticeActions and nothing else", () => {
     const { edits } = harness(defaultProfile("dental"));
     expect(Object.keys(edits).sort()).toEqual([...EDIT_NAMES].sort());
-    expect(EDIT_NAMES).toHaveLength(32);
+    expect(EDIT_NAMES).toHaveLength(35);
   });
 
   it.each(EDIT_NAMES)("%s dispatches what its profile-actions function returns", (name) => {

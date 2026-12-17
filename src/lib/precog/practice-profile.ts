@@ -1,6 +1,7 @@
 import { normalizeInsuranceRecord } from "./scoring/insurance-record";
 import type { SavedProcessBlock } from "./builder/process-blocks";
 import { isCalendarDate, localDateKey } from "./dates";
+import { normalizeBlindSpotAnswers, type BlindSpotRecord } from "./blind-spots/answers";
 import { soleOwnerCriticalCount, type CoverageStatus } from "./continuity/coverage";
 import type { ContinuityStep } from "./decisions/follow-through";
 import { type DocumentationState } from "./continuity/documentation";
@@ -62,6 +63,8 @@ import type { Place, Procedure } from "./procedures/types";
 import { normalizeSetupAnswers, type SetupAnswers } from "./onboarding/setup-answers";
 import { normalizeOnboardingFacts, type OnboardingFacts } from "./onboarding/decision-model";
 import { trimDecisions } from "./decisions/trim";
+import { normalizeMoneyChecks, type MoneyChecksState } from "./money-checks/profile-state";
+import { normalizePhysicalRisk, type PhysicalRiskInput } from "./physical-risk";
 
 /**
  * One business: what it is, the owner's own team, map and register (or null
@@ -70,6 +73,7 @@ import { trimDecisions } from "./decisions/trim";
  * through, and this browser's portfolio of businesses.
  */
 export interface PracticeProfile {
+  physicalRisk?: PhysicalRiskInput;
   /** Account that owns this row when it was opened from a shared portfolio. */
   ownerUserId?: string;
   practiceName: string;
@@ -78,6 +82,7 @@ export interface PracticeProfile {
   riskVariables: RiskVariableState;
   dualRelease: DualReleasePolicy;
   decisions: DecisionEntry[];
+  moneyChecks?: MoneyChecksState;
   /** False on first visit until the user picks an industry template. */
   onboardingComplete?: boolean;
   /** Organization-level setup facts; never used as mapped-team scoring inputs. */
@@ -103,6 +108,8 @@ export interface PracticeProfile {
   plannedAbsences?: PlannedAbsence[];
   /** People who have left, and whether the owner has confirmed their pay and logins are stopped. */
   leaverAccessChecks?: LeaverAccessCheck[];
+  /** The owner's answers to the blind-spot checks on Start here. */
+  blindSpotAnswers?: BlindSpotRecord[];
   /** Pinned canvas positions for process nodes (from drag in build mode). */
   mapLayout?: Record<string, { x: number; y: number }>;
   /** User-saved process blocks for reuse in the map builder. */
@@ -417,6 +424,8 @@ export function normalizeProfile(
   const setupAnswers = normalizeSetupAnswers(parsed.setupAnswers);
   const setupControlsWithdrawn = normalizeSetupControlsWithdrawn(parsed.setupControlsWithdrawn);
   const onboardingFacts = normalizeOnboardingFacts(parsed.onboardingFacts);
+  const moneyChecks = normalizeMoneyChecks(parsed.moneyChecks);
+  const physicalRisk = normalizePhysicalRisk(parsed.physicalRisk);
   const dualRelease = mergeDualReleasePolicy(
     resolveTemplate({
       industry,
@@ -455,6 +464,8 @@ export function normalizeProfile(
         ? parsed.onboardingComplete
         : (options.onboardingCompleteFallback ?? true),
     ...(onboardingFacts ? { onboardingFacts } : {}),
+    ...(moneyChecks ? { moneyChecks } : {}),
+    ...(physicalRisk ? { physicalRisk } : {}),
     customProcesses,
     customPeople,
     customKnowledge,
@@ -463,6 +474,9 @@ export function normalizeProfile(
     ...(setupControlsWithdrawn.length > 0 ? { setupControlsWithdrawn } : {}),
     plannedAbsences: normalizePlannedAbsences(parsed.plannedAbsences),
     leaverAccessChecks: normalizeLeaverAccessChecks(parsed.leaverAccessChecks),
+    blindSpotAnswers: normalizeBlindSpotAnswers(parsed.blindSpotAnswers, (day) =>
+      isCalendarDate(day),
+    ),
     mapLayout: mapLayoutEntries(parsed.mapLayout),
     savedProcessBlocks: savedBlockEntries(parsed.savedProcessBlocks),
     mapHealthHistory: healthPointEntries(parsed.mapHealthHistory),
@@ -936,7 +950,11 @@ export function hasUserWork(profile: PracticeProfile): boolean {
     profile.customPeople ||
     profile.customKnowledge?.length ||
     profile.customRelations?.length ||
+    profile.physicalRisk ||
     profile.decisions.length ||
+    profile.moneyChecks?.ledger.length ||
+    profile.moneyChecks?.reconciliationSignoffs.length ||
+    profile.moneyChecks?.channelSignoffs.length ||
     profile.mapVersions?.length ||
     profile.savedProcessBlocks?.length ||
     Object.keys(profile.mapLayout ?? {}).length ||
@@ -1138,7 +1156,16 @@ export function writePortfolioEntry(
   const stored = readStoredPortfolio(storage);
   if (stored.kind === "unreadable" && !stored.kept) return "unreadable";
   const all = stored.kind === "entries" ? stored.entries : {};
-  all[id] = { ...profile, businessId: id };
+  all[id] = {
+    ...profile,
+    businessId: id,
+    ...(profile.moneyChecks !== undefined
+      ? { moneyChecks: normalizeMoneyChecks(profile.moneyChecks) }
+      : {}),
+    ...(profile.physicalRisk !== undefined
+      ? { physicalRisk: normalizePhysicalRisk(profile.physicalRisk) }
+      : {}),
+  };
   return writeLocal(PORTFOLIO_KEY, JSON.stringify(all), storage) ? "saved" : "refused";
 }
 

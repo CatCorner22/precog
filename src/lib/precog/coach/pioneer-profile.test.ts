@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { resolveTemplate } from "../active-template";
 import { getIndustryTemplate } from "../templates";
-import { executeTool, TOOL_CATALOG } from "../llm/tools";
+import { executeTools } from "../llm/tools";
+import { ALL_TOOL_NAMES } from "@/test/fixtures";
 import { KNOWLEDGE_CORPUS } from "../rag/corpus";
 import { pioneerProfileFrom } from "./pioneer-profile";
 import { isWritten, procedureWhere } from "../continuity/documentation";
@@ -169,18 +170,18 @@ describe("Pioneer tools on a Retail profile", () => {
   );
 
   it("every tool runs without error", () => {
-    for (const { name } of TOOL_CATALOG) {
-      const r = executeTool(name, ctx);
+    for (const name of ALL_TOOL_NAMES) {
+      const r = executeTools([name], ctx)[0];
       expect(r.ok, `${name}: ${r.summary}`).toBe(true);
     }
   });
 
   it("reports the retail industry and retail staff", () => {
-    const snap = executeTool("get_practice_snapshot", ctx);
+    const snap = executeTools(["get_practice_snapshot"], ctx)[0];
     expect((snap.data as { industry: string }).industry).toBe("retail");
 
     const spofs = (
-      executeTool("get_knowledge_spofs", ctx).data as {
+      executeTools(["get_knowledge_spofs"], ctx)[0].data as {
         items: { name: string; owners: { id: string; name: string }[] }[];
       }
     ).items;
@@ -191,10 +192,10 @@ describe("Pioneer tools on a Retail profile", () => {
   });
 
   it("only retrieves retail or general guidance", () => {
-    const r = executeTool("retrieve_guidance", {
+    const r = executeTools(["retrieve_guidance"], {
       ...ctx,
       question: "cash deposit front desk payments",
-    });
+    })[0];
     const hits = (r.data as { hits: { id: string }[] }).hits;
     expect(hits.length).toBeGreaterThan(0);
     for (const h of hits) {
@@ -207,7 +208,7 @@ describe("Pioneer tools on a Retail profile", () => {
     const custom = retail.people.slice(0, 2);
     const p = pioneerProfileFrom({ industry: "retail", customPeople: custom });
     expect(resolveTemplate(p).people).toEqual(custom);
-    const graph = executeTool("get_knowledge_graph", { profile: p });
+    const graph = executeTools(["get_knowledge_graph"], { profile: p })[0];
     expect(graph.ok).toBe(true);
     expect(JSON.stringify(graph.data)).not.toContain(retail.people[5].name);
   });
@@ -235,7 +236,7 @@ describe("procedure links sent to Pioneer", () => {
   it("reach the coach's tools, which stop calling the item unwritten", () => {
     type Spof = { knowledgeId: string; documented: boolean; procedureLocation: string | null };
     const spofs = (profile: ReturnType<typeof pioneerProfileFrom>) =>
-      (executeTool("get_knowledge_spofs", { profile }).data as { items: Spof[] }).items;
+      (executeTools(["get_knowledge_spofs"], { profile })[0].data as { items: Spof[] }).items;
     const target = spofs(pioneerProfileFrom({ industry: "dental" })).find((s) => !s.documented)!;
     expect(target).toBeDefined();
     const after = spofs(

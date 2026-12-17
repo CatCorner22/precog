@@ -5,12 +5,12 @@ import { toCrossJSON } from "seroval";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Sql } from "@/lib/db";
 import { AUDIT_BYPASS_SQL, openTestDb, type TestDb } from "@/test/pglite";
+import { exportWholeAccount } from "@/test/account-export";
 import {
   deleteAccountRows,
-  encodeExportPage,
+  encodeBase64Json,
   encodeHistoryPage,
   exportAccountPage,
-  exportAccountRows,
   exportBusinessHistoryPage,
   HISTORY_PAGE_BYTES,
   listAccountHistoryBusinesses,
@@ -104,7 +104,7 @@ beforeEach(async () => {
 
 describe("account export", () => {
   it("returns only the caller's rows and never the passcode hash", async () => {
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     expect(out.user?.email).toBe("ua@example.test");
     expect(out.businesses.map((b) => b.name)).toEqual(["Biz"]);
     expect(out.snapshots).toHaveLength(1);
@@ -126,7 +126,7 @@ describe("account export", () => {
       `insert into review_events (user_id, business_id, period, item_key, due_on, result, recorded_by)
        values ('ua', 'biz_1', '2026-08', 'bank_rec', '2026-09-05', 'done', 'ua')`,
     );
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     expect(out.procedureImages).toEqual([
       {
         id: "img_a",
@@ -152,7 +152,7 @@ describe("account export", () => {
 
   it("writes every timestamp as ISO 8601 with milliseconds", async () => {
     await pg.query("update map_shares set revoked_at = now() where user_id = 'ua'");
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     const iso = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
     expect(out.user?.createdAt).toMatch(iso);
     expect(out.businesses[0].updatedAt).toMatch(iso);
@@ -275,7 +275,7 @@ describe("account export covers every table the account owns", () => {
               ('ub', 'first_business', 'biz_1', '2026-09-03T00:00:00Z')`,
     );
 
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     expect(out).not.toHaveProperty("businessHistory");
     const history = await exportBusinessHistoryPage(sql, "ua", "biz_1", null);
     expect(history.rows.map((h) => h.name)).toEqual(["Biz before"]);
@@ -358,7 +358,7 @@ describe("account export of the batch 3 columns", () => {
        where id = 'rv_2'`,
     );
 
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     expect(out.billing?.subscriptionPriceId).toBe("price_tier_2");
     expect(out.firm?.retentionYears).toBe(9);
     expect(out.engagements[0]).toMatchObject({
@@ -401,7 +401,7 @@ describe("account export of model calls", () => {
        values ('ua', 'coach', 'm1', 100, 20, 'ok'), ('ua', 'coach', 'm1', null, null, 'timeout'),
               ('ua', 'brief', 'm1', 7, 3, 'ok'), ('ub', 'coach', 'm1', 999, 1, 'ok')`,
     );
-    const out = await exportAccountRows(sql, "ua");
+    const out = await exportWholeAccount(sql, "ua");
     expect(out.modelUsage).toEqual([
       { feature: "brief", calls: 1, promptTokens: 7, completionTokens: 3 },
       { feature: "coach", calls: 2, promptTokens: 100, completionTokens: 20 },
@@ -423,7 +423,7 @@ describe("a firm owner's export", () => {
       insert into businesses (id, user_id, name, industry, profile, revision, updated_at)
         values ('biz_private', 'ub', 'Private', 'dental', '{}'::jsonb, 1, now());
     `);
-    const owner = await exportAccountRows(sql, "ua", "ua");
+    const owner = await exportWholeAccount(sql, "ua", "ua");
     expect(owner.businesses.map((b) => b.id)).toEqual(["biz_1"]);
     expect(owner.firmClients).toEqual([
       {
@@ -438,8 +438,8 @@ describe("a firm owner's export", () => {
     ]);
     expect(JSON.stringify(owner)).not.toContain("Member secret");
     // A member's export, and an owner's without the firm, hold no colleagues' rows.
-    expect((await exportAccountRows(sql, "ub", null)).firmClients).toEqual([]);
-    expect((await exportAccountRows(sql, "ua")).firmClients).toEqual([]);
+    expect((await exportWholeAccount(sql, "ub", null)).firmClients).toEqual([]);
+    expect((await exportWholeAccount(sql, "ua")).firmClients).toEqual([]);
   });
 
   it("holds the firm's activity log, newest first, for the firm owner only", async () => {
@@ -455,7 +455,7 @@ describe("a firm owner's export", () => {
           ('ua', 'ub', 'Ben Beta', 'version_locked', 'biz_1', null,
             '{"versionNo":1}'::jsonb, '2026-09-02T00:00:00Z');
     `);
-    const owner = await exportAccountRows(sql, "ua", "ua");
+    const owner = await exportWholeAccount(sql, "ua", "ua");
     expect(owner.firmActivity).toEqual([
       {
         actorName: "Ben Beta",
@@ -474,7 +474,7 @@ describe("a firm owner's export", () => {
         occurredAt: "2026-09-01T00:00:00.000Z",
       },
     ]);
-    expect((await exportAccountRows(sql, "ub", null)).firmActivity).toEqual([]);
+    expect((await exportWholeAccount(sql, "ub", null)).firmActivity).toEqual([]);
   });
 });
 
@@ -614,7 +614,7 @@ describe("past versions download apart from the account export", () => {
       from generate_series(1, 200) as g
     `);
 
-    const json = JSON.stringify(await exportAccountRows(sql, "ua"), null, 2);
+    const json = JSON.stringify(await exportWholeAccount(sql, "ua"), null, 2);
     expect(Buffer.byteLength(json)).toBeLessThan(1024 * 1024);
     expect(JSON.parse(json)).not.toHaveProperty("businessHistory");
 
@@ -848,7 +848,7 @@ describe("a business its owner shared with a firm", () => {
   });
 
   it("exports when the business was shared and the invitations, never their tokens", async () => {
-    const data = await exportAccountRows(sql, "ub");
+    const data = await exportWholeAccount(sql, "ub");
     expect(data.businesses.map((b) => [b.id, b.grantedAt])).toEqual([
       ["biz_1", "2026-10-01T12:00:00.000Z"],
     ]);
@@ -864,7 +864,7 @@ describe("a business its owner shared with a firm", () => {
       },
     ]);
     expect(JSON.stringify(data)).not.toContain('"g1"');
-    expect((await exportAccountRows(sql, "ua")).firmGrants).toEqual([]);
+    expect((await exportWholeAccount(sql, "ua")).firmGrants).toEqual([]);
   });
 });
 
@@ -894,7 +894,7 @@ describe("the account export in parts (STAB-S-2)", () => {
       const sent = await exportAccountPage(sql, userId, firmUserId, parts[i]);
       if (i === 0) parts = [parts[0], ...(sent.parts ?? [])];
       expect(Buffer.byteLength(JSON.stringify(sent.page))).toBeLessThanOrEqual(HISTORY_PAGE_BYTES);
-      const base64 = encodeExportPage(sent.page);
+      const base64 = encodeBase64Json(sent.json);
       expect(wireBytes({ base64, parts: sent.parts })).toBeLessThan(VERCEL_RESPONSE_BYTES);
       expect(decodeExportPage(base64)).toEqual(sent.page);
       pages.push(decodeExportPage(base64));
@@ -926,7 +926,7 @@ describe("the account export in parts (STAB-S-2)", () => {
     `);
 
     // The single response this replaces is past Vercel's limit.
-    const whole = await exportAccountRows(sql, "ua", "ua");
+    const whole = await exportWholeAccount(sql, "ua", "ua");
     expect(wireBytes({ json: JSON.stringify(whole, null, 2) })).toBeGreaterThan(
       VERCEL_RESPONSE_BYTES,
     );
@@ -947,7 +947,12 @@ describe("the account export in parts (STAB-S-2)", () => {
     expect(file.firmActivity).toHaveLength(50);
 
     const { exportedAt: pagedAt, ...paged } = inlineReportLogos(file);
-    const { exportedAt: singleAt, ...single } = await exportAccountRows(sql, "ua", "ua");
+    const { exportedAt: singleAt, ...single } = await exportWholeAccount(
+      sql,
+      "ua",
+      "ua",
+      256 * 1024,
+    );
     expect(typeof pagedAt).toBe(typeof singleAt);
     expect(paged).toEqual(single);
     expect(Object.keys(inlineReportLogos(file))).toEqual(Object.keys(whole));
@@ -972,7 +977,7 @@ describe("the account export in parts (STAB-S-2)", () => {
     expect(file.businesses.map((b) => b.id)).toEqual(["biz_1", "biz_0"]);
     expect(file.reportVersions.map((v) => v.id)).toEqual(["rv_c", "rv_b", "rv_a"]);
     const { exportedAt: pagedAt, ...paged } = inlineReportLogos(file);
-    const { exportedAt: singleAt, ...single } = await exportAccountRows(sql, "ua");
+    const { exportedAt: singleAt, ...single } = await exportWholeAccount(sql, "ua");
     expect(typeof pagedAt).toBe(typeof singleAt);
     expect(paged).toEqual(single);
   });
@@ -1027,7 +1032,7 @@ describe("the account export in parts (STAB-S-2)", () => {
     expect(file.businesses.map((b) => b.id)).toEqual(["biz_4", "biz_2", "biz_3", "biz_1", "biz_5"]);
     expect(file.businesses.find((b) => b.id === "biz_3")?.profile).toEqual({ saved: true });
     const { exportedAt: pagedAt, ...paged } = inlineReportLogos(file);
-    const { exportedAt: singleAt, ...single } = await exportAccountRows(sql, "ua");
+    const { exportedAt: singleAt, ...single } = await exportWholeAccount(sql, "ua");
     expect(typeof pagedAt).toBe(typeof singleAt);
     expect(paged).toEqual(single);
     // Each part came back whole.
@@ -1129,13 +1134,13 @@ describe("the account export in parts (STAB-S-2)", () => {
       insert into integration_snapshots (user_id, business_id, provider, vendors, employees)
         values ('ua', 'biz_1', 'qbo', '[{"id":"1","name":"Small"}]', '[]');
     `);
-    const whole = await exportAccountRows(sql, "ua");
+    const whole = await exportWholeAccount(sql, "ua", null, 1024 * 1024);
     const [, big] = whole.quickBooksSnapshots;
     expect(big.vendors).toHaveLength(20_000);
     // The one reading alone is past Vercel's limit as one part.
     expect(
       wireBytes({
-        base64: encodeExportPage({ section: "quickBooksSnapshots", rows: [big] }),
+        base64: encodeBase64Json(JSON.stringify({ section: "quickBooksSnapshots", rows: [big] })),
         parts: null,
       }),
     ).toBeGreaterThan(VERCEL_RESPONSE_BYTES);

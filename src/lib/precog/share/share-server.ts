@@ -3,7 +3,7 @@ import { authMiddleware } from "@/lib/auth/middleware";
 import { getSql, type Sql } from "@/lib/db";
 import { randomHex } from "@/lib/web-crypto";
 import { invalidRequest, RequestError, requireObject } from "@/lib/request-errors";
-import { DAY_MS, localDateKey, resolveClientDate } from "../dates";
+import { DAY_MS, resolveClientDate, serverUtcDay } from "../dates";
 import { toIsoTimestamp, toIsoTimestampOrNull } from "../iso-time";
 import { SlidingWindowLimiter } from "../llm/rate-limit";
 import { parseLoadShareInput } from "../public-inputs";
@@ -210,6 +210,7 @@ function parseCreateReportShareInput(input: unknown): {
   versionId: string;
   expiresInDays: number;
   passcode: string | undefined;
+  today: string;
 } {
   const raw = requireObject(input);
   if (typeof raw.versionId !== "string" || !/^[\w-]{4,64}$/.test(raw.versionId)) {
@@ -224,7 +225,12 @@ function parseCreateReportShareInput(input: unknown): {
     );
   }
   const days = typeof raw.expiresInDays === "number" ? raw.expiresInDays : 30;
-  return { versionId: raw.versionId, expiresInDays: clamp(days || 30, 1, 365), passcode };
+  return {
+    versionId: raw.versionId,
+    expiresInDays: clamp(days || 30, 1, 365),
+    passcode,
+    today: resolveClientDate((input as { today?: unknown } | null)?.today),
+  };
 }
 
 /**
@@ -253,8 +259,9 @@ async function soloShareAllowed(sql: Sql, ownerUserId: string, businessId: strin
  */
 export const createReportShare = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .validator((input: { versionId: string; expiresInDays?: number; passcode?: string }) =>
-    parseCreateReportShareInput(input),
+  .validator(
+    (input: { versionId: string; expiresInDays?: number; passcode?: string; today?: string }) =>
+      parseCreateReportShareInput(input),
   )
   .handler(async ({ context, data }) => {
     const { randomBytes } = await import("node:crypto");
@@ -295,6 +302,7 @@ export const createReportShare = createServerFn({ method: "POST" })
       businessOwnerId: where.ownerUserId,
       businessId: where.businessId,
       reportVersionId: data.versionId,
+      ownerDay: data.today,
     });
     if (!stored) throw new ShareLimitError();
     await recordAuditForBusiness(sql, where.ownerUserId, where.businessId, {
@@ -466,7 +474,7 @@ export const loadReportShare = createServerFn({ method: "POST" })
     if (!row) return { found: false as const, reason: "unavailable" as const };
     const refused = await openShare(sql, row, data.passcode, "report");
     if (refused) return { found: false as const, reason: refused };
-    const report = await loadSharedReport(sql, row, localDateKey(new Date()));
+    const report = await loadSharedReport(sql, row, row.ownerDay ?? serverUtcDay());
     if (!report) return { found: false as const, reason: "unavailable" as const };
     return {
       found: true as const,

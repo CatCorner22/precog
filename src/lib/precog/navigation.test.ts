@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  isNavTarget,
   isTabId,
   parseHomeSearch,
   resolveNavTarget,
@@ -15,6 +14,14 @@ import {
 const tactical = (_plain: string, tacticalWord: string) => tacticalWord;
 
 describe("parseHomeSearch", () => {
+  it("opens Money checks as a section inside Monthly review", () => {
+    expect(resolveNavTarget("money-checks")).toEqual({ tab: "monthly", item: "money-checks" });
+    expect(parseHomeSearch({ tab: "money-checks" })).toMatchObject({
+      tab: "monthly",
+      item: "money-checks",
+    });
+    expect(isTabId("money-checks")).toBe(false);
+  });
   it("keeps a known tab and drops an unknown one", () => {
     expect(parseHomeSearch({ tab: "procedures" })).toEqual({ tab: "procedures" });
     expect(parseHomeSearch({ tab: "bogus" })).toEqual({});
@@ -142,7 +149,7 @@ describe("parseHomeSearch", () => {
 describe("resolveNavTarget", () => {
   it("resolves every alias to a real tab and its own view", () => {
     for (const [id, alias] of Object.entries(TAB_ALIASES)) {
-      expect(isNavTarget(id)).toBe(true);
+      expect(resolveNavTarget(id)).not.toBeNull();
       expect(isTabId(id)).toBe(false);
       const item = "item" in alias ? alias.item : undefined;
       expect(resolveNavTarget(id)).toEqual(item ? { tab: alias.tab, item } : { tab: alias.tab });
@@ -211,18 +218,18 @@ describe("tab vocabulary", () => {
     for (const id of Object.keys(TAB_ALIASES)) expect(isTabId(id)).toBe(false);
     for (const id of Object.keys(ROUTE_ALIASES)) {
       expect(isTabId(id)).toBe(false);
-      expect(isNavTarget(id)).toBe(true);
+      expect(resolveNavTarget(id)).not.toBeNull();
       expect(Object.keys(TAB_ALIASES)).not.toContain(id);
     }
   });
 
   it("accepts 'control' and 'control-in-place' as places to go but not as tabs", () => {
-    expect(isNavTarget("control")).toBe(true);
-    expect(isNavTarget("control-in-place")).toBe(true);
+    expect(resolveNavTarget("control")).not.toBeNull();
+    expect(resolveNavTarget("control-in-place")).not.toBeNull();
     expect(isTabId("control-in-place")).toBe(false);
     expect(isTabId("control")).toBe(false);
-    expect(isNavTarget("journal ")).toBe(false);
-    expect(isNavTarget("knowlege")).toBe(false);
+    expect(resolveNavTarget("journal ")).toBeNull();
+    expect(resolveNavTarget("knowlege")).toBeNull();
   });
 
   it("names an alias in its own words, not its tab's", () => {
