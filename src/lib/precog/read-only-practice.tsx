@@ -54,6 +54,7 @@ const READ_ONLY_SYNC: PracticeSync = {
 };
 
 const READ_ONLY_ACTIONS: PracticeActions = {
+  setMoneyChecks: noop,
   setPracticeName: noop,
   setIndustry: noop,
   setStaff: noop,
@@ -72,6 +73,7 @@ const READ_ONLY_ACTIONS: PracticeActions = {
   completeOnboarding: noop,
   startOwnBusiness: noop,
   confirmLeaverAccess: noop,
+  answerBlindSpot: noop,
   cancelSetup: asyncNoop,
   setCustomProcesses: noop,
   setCustomPeople: noop,

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { utcDateKey } from "../dates";
 import { defaultProfile } from "../practice-profile";
 import {
@@ -7,6 +7,7 @@ import {
   answerPioneer,
   dailyLimitWarning,
   readPioneerRequest,
+  selectPioneerHighlights,
   type PioneerRequestData,
 } from "./pioneer-answer";
 import { localBrief } from "./local-brief";
@@ -94,7 +95,7 @@ describe("answerPioneer", () => {
   });
 
   it("answers the default question when none is sent, with the rules brief and no model", async () => {
-    const res = await answerPioneer(request(""), access("not_configured"));
+    const res = await answerPioneer(request(""));
     if (!res.ok) throw new Error(res.error);
     expect(res.source).toBe("local-agent");
     expect(res.modelStatus).toBe("not-asked");
@@ -102,96 +103,10 @@ describe("answerPioneer", () => {
     expect(res.question).toBe("What are my biggest risks, and what do I do this week?");
     expect(res.markdown).toContain("## Answer");
     expect(res.markdown).not.toContain("Question:");
-    // No key on the server: nothing for the owner to do, so no model warning.
+    // The rules brief never asks the model, so it carries no model warning.
     expect(res.warnings.some((w) => /Voyager/.test(w))).toBe(false);
     expect(res.decisions.length).toBeGreaterThan(0);
     expect(res.decisions.some((d) => d.link)).toBe(true);
-  });
-
-  it("tells a signed-out caller what the constrained model adds", async () => {
-    const res = await answerPioneer(
-      request("What should I fix this week?"),
-      access("unauthenticated"),
-    );
-    if (!res.ok) throw new Error(res.error);
-    expect(res.warnings.at(-1)).toBe(
-      "Sign in to let Voyager rank the most relevant moves. Precog's rules wrote this brief.",
-    );
-  });
-
-  it("says when Voyager is busy", async () => {
-    const res = await answerPioneer(
-      request("What should I fix this week?"),
-      access("rate_limited"),
-    );
-    if (!res.ok) throw new Error(res.error);
-    expect(res.warnings.at(-1)).toBe("Voyager is busy right now. Precog's rules wrote this brief.");
-  });
-
-  it("says so when the model was allowed but failed", async () => {
-    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("no", { status: 401 })));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const res = await answerPioneer(request("What should I fix this week?"), access("allowed"));
-    if (!res.ok) throw new Error(res.error);
-    expect(res.modelStatus).toBe("failed");
-    expect(MODEL_FAILED_WARNING).toBe(
-      "Voyager did not answer, so Precog's rules wrote this brief.",
-    );
-    expect(res.warnings).toContain("Voyager did not answer, so Precog's rules wrote this brief.");
-  });
-
-  it("says today's AI limit is reached, not that Voyager failed, once the daily budget is spent", async () => {
-    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
-    const fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-    budget.state = "spent";
-    try {
-      const res = await answerPioneer(request("What should I fix this week?"), access("allowed"));
-      if (!res.ok) throw new Error(res.error);
-      expect(res.modelStatus).toBe("daily-limit");
-      expect(res.source).toBe("local-agent");
-      // A free account hears its own figure and the Firm plan's, the figures in force.
-      expect(res.warnings).toContain(
-        "Precog has reached today's AI limit for the free plan (100 calls). Precog's rules wrote this brief. Try again tomorrow, or start the Firm plan for 400 a day.",
-      );
-      expect(res.warnings).not.toContain(MODEL_FAILED_WARNING);
-      expect(fetchMock).not.toHaveBeenCalled();
-    } finally {
-      budget.state = "allowed";
-    }
-  });
-
-  it("names the paid plan's own figure, and the ceiling across every account", async () => {
-    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
-    vi.stubGlobal("fetch", vi.fn());
-    budget.aiPlan = "paid";
-    budget.state = "spent";
-    try {
-      const paid = await answerPioneer(request("x"), access("allowed"));
-      if (!paid.ok) throw new Error(paid.error);
-      expect(paid.warnings).toContain(
-        "Precog has reached today's AI limit for your plan (400 calls). Precog's rules wrote this brief. Try again tomorrow.",
-      );
-      budget.state = "spent-global";
-      const global = await answerPioneer(request("x"), access("allowed"));
-      if (!global.ok) throw new Error(global.error);
-      expect(global.modelStatus).toBe("daily-limit");
-      expect(global.warnings).toContain(
-        "Precog has reached its AI limit for today across every account. Precog's rules wrote this brief. Try again tomorrow.",
-      );
-      // A shared pool (one office address, say) names no figure of the account's own.
-      budget.state = "spent-pool";
-      const pool = await answerPioneer(request("x"), access("allowed"));
-      if (!pool.ok) throw new Error(pool.error);
-      expect(pool.modelStatus).toBe("daily-limit");
-      expect(pool.warnings).toContain(
-        "Precog has reached today's AI limit shared by your account and others. Precog's rules wrote this brief. Try again tomorrow.",
-      );
-    } finally {
-      budget.state = "allowed";
-      budget.aiPlan = "free";
-    }
   });
 
   it("prints the limits in force, not typed figures", () => {
@@ -223,9 +138,109 @@ describe("answerPioneer", () => {
     vi.mocked(localBrief).mockImplementationOnce(() => {
       throw new Error("boom");
     });
-    await expect(answerPioneer(request("x"), access("not_configured"))).resolves.toEqual({
+    await expect(answerPioneer(request("x"))).resolves.toEqual({
       ok: false,
       error: PIONEER_FAILED_MESSAGE,
     });
+  });
+});
+
+describe("selectPioneerHighlights warnings", () => {
+  beforeEach(() => vi.stubEnv("HF_TOKEN", ""));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("tells a signed-out caller what the constrained model adds", async () => {
+    const res = await selectPioneerHighlights(
+      request("What should I fix this week?"),
+      access("unauthenticated"),
+    );
+    if (!res.ok) throw new Error(res.error);
+    expect(res.warning).toBe(
+      "Sign in to let Voyager rank the most relevant moves. Precog's rules wrote this brief.",
+    );
+  });
+
+  it("says when Voyager is busy", async () => {
+    const res = await selectPioneerHighlights(
+      request("What should I fix this week?"),
+      access("rate_limited"),
+    );
+    if (!res.ok) throw new Error(res.error);
+    expect(res.warning).toBe("Voyager is busy right now. Precog's rules wrote this brief.");
+  });
+
+  it("says so when the model was allowed but failed", async () => {
+    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("no", { status: 401 })));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await selectPioneerHighlights(
+      request("What should I fix this week?"),
+      access("allowed"),
+    );
+    if (!res.ok) throw new Error(res.error);
+    expect(res.modelStatus).toBe("failed");
+    expect(MODEL_FAILED_WARNING).toBe(
+      "Voyager did not answer, so Precog's rules wrote this brief.",
+    );
+    expect(res.warning).toBe("Voyager did not answer, so Precog's rules wrote this brief.");
+  });
+
+  it("says today's AI limit is reached, not that Voyager failed, once the daily budget is spent", async () => {
+    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    budget.state = "spent";
+    try {
+      const res = await selectPioneerHighlights(
+        request("What should I fix this week?"),
+        access("allowed"),
+      );
+      if (!res.ok) throw new Error(res.error);
+      expect(res.modelStatus).toBe("daily-limit");
+      expect(res.source).toBe("local-agent");
+      // A free account hears its own figure and the Firm plan's, the figures in force.
+      expect(res.warning).toBe(
+        "Precog has reached today's AI limit for the free plan (100 calls). Precog's rules wrote this brief. Try again tomorrow, or start the Firm plan for 400 a day.",
+      );
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      budget.state = "allowed";
+    }
+  });
+
+  it("names the paid plan's own figure, and the ceiling across every account", async () => {
+    vi.stubEnv("PRECOG_LLM_BASE_URL", "http://model.example/v1");
+    vi.stubGlobal("fetch", vi.fn());
+    budget.aiPlan = "paid";
+    budget.state = "spent";
+    try {
+      const paid = await selectPioneerHighlights(request("x"), access("allowed"));
+      if (!paid.ok) throw new Error(paid.error);
+      expect(paid.warning).toBe(
+        "Precog has reached today's AI limit for your plan (400 calls). Precog's rules wrote this brief. Try again tomorrow.",
+      );
+      budget.state = "spent-global";
+      const global = await selectPioneerHighlights(request("x"), access("allowed"));
+      if (!global.ok) throw new Error(global.error);
+      expect(global.modelStatus).toBe("daily-limit");
+      expect(global.warning).toBe(
+        "Precog has reached its AI limit for today across every account. Precog's rules wrote this brief. Try again tomorrow.",
+      );
+      // A shared pool (one office address, say) names no figure of the account's own.
+      budget.state = "spent-pool";
+      const pool = await selectPioneerHighlights(request("x"), access("allowed"));
+      if (!pool.ok) throw new Error(pool.error);
+      expect(pool.modelStatus).toBe("daily-limit");
+      expect(pool.warning).toBe(
+        "Precog has reached today's AI limit shared by your account and others. Precog's rules wrote this brief. Try again tomorrow.",
+      );
+    } finally {
+      budget.state = "allowed";
+      budget.aiPlan = "free";
+    }
   });
 });

@@ -2,9 +2,14 @@ import { describe, expect, it } from "vitest";
 import {
   listPracticeFunctionsFromDisk,
   listPracticeSectionsFromDisk,
-  readPracticeKnowledgeFromDisk,
   searchPracticeReferenceFromDisk,
 } from "./reference.server";
+
+const practiceKnowledgeFiles = import.meta.glob<string>("/knowledge/practice/**/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 describe("Practice desk reference loader", () => {
   it("parses all 17 function records and their four rule groups", () => {
@@ -27,6 +32,17 @@ describe("Practice desk reference loader", () => {
     );
     expect(searchPracticeReferenceFromDisk("Tier 2")[0]?.excerpt).toContain("Tier 2");
     expect(searchPracticeReferenceFromDisk("   ")).toEqual([]);
+  });
+
+  it("pins the revised tier cutoffs and their source note", () => {
+    const section = listPracticeSectionsFromDisk().find(({ id }) => id === 30);
+
+    expect(section?.text).toContain(
+      "Tier 1 is any gate or score ≥24; Tier 2 is 16–23; Tier 3 is 9–15; Tier 4 is below 9.",
+    );
+    expect(section?.text).toContain(
+      "Precog uses the Frontier GRC cutoffs (24/16/9); the source rubric used 30/20/10.",
+    );
   });
 
   it("omits generated apparatus sections and preserves source keys", () => {
@@ -52,6 +68,8 @@ describe("Practice desk reference loader", () => {
 
   it("keeps practice-specific location names out of bundled Practice knowledge", () => {
     const privateLocationPattern = new RegExp(["corner", "stone|knox", "ville"].join(""), "i");
-    expect(readPracticeKnowledgeFromDisk()).not.toMatch(privateLocationPattern);
+    const knowledge = Object.values(practiceKnowledgeFiles);
+    expect(knowledge).not.toHaveLength(0);
+    expect(knowledge.join("\n")).not.toMatch(privateLocationPattern);
   });
 });

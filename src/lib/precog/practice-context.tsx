@@ -63,6 +63,7 @@ import { usePortfolio, type SwitchResult } from "./use-portfolio";
 import { DEFAULT_BUSINESS_ID } from "./business-id";
 import { isMapCustomized, type DecisionInput } from "./profile-actions";
 import { makeProfileEdits } from "./practice-edits";
+import type { BlindSpotAnswer } from "./blind-spots/answers";
 import { localDateKey } from "./dates";
 import type { Place, Procedure, ProcedureProof } from "./procedures/types";
 import type { VerifyingAccount } from "./procedures/lifecycle";
@@ -106,6 +107,7 @@ export interface PracticeSync {
 
 /** Every way of changing the business. */
 export interface PracticeActions {
+  setMoneyChecks: (v: SetStateAction<PracticeProfile["moneyChecks"]>) => void;
   /**
    * Rename the open business. With `businessId`, only while that business is
    * still the open one, so a late commit never renames the business opened
@@ -159,6 +161,8 @@ export interface PracticeActions {
    * removed: closes their checks and records each in the decisions log.
    */
   confirmLeaverAccess: (checkIds: string[]) => void;
+  /** Start here: the owner's answer to one blind-spot check. */
+  answerBlindSpot: (id: string, answer: BlindSpotAnswer) => void;
   /** Setup dialog: leave setup and go back to the business open before it, when there is one. */
   cancelSetup: () => Promise<void>;
   /** Map builder: replace the process map (null = back to industry template). */
@@ -400,9 +404,8 @@ export function useSessionEnded(): boolean {
 
 const useBrowserLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-/** This tab's own sign-in or sign-out needs no reload; another tab's change does. */
+/** This tab's own sign-out needs no reload; another tab's change does. */
 const IDENTITY_LOCK_TEXT: Record<IdentityLock, string> = {
-  "signing-in": "Signing you in…",
   "signing-out": "Signing you out…",
   "other-tab": "Another tab is signing in or out. This page continues when it finishes.",
   changed: ACCOUNT_CHANGED_MESSAGE,

@@ -79,6 +79,12 @@ export type TabId = (typeof TAB_WORDS)[number]["id"];
  * the place the owner lands on, not the tab around it.
  */
 export const TAB_ALIASES = {
+  "money-checks": {
+    tab: "monthly",
+    item: "money-checks",
+    label: "Money checks",
+    tactical: "Money checks",
+  },
   // A starter control confirmed "This runs here", a control recorded as
   // already in place, and the retired "Where risk sits" tab all open the
   // Controls view of Who controls what.
@@ -143,7 +149,7 @@ export type NavTarget = TabId | AliasId | RouteAliasId;
 /**
  * How a panel asks the shell to open another tab, optionally focused on one
  * item. The tab is a string because some come from data (advisor answers,
- * coach tools); the shell checks it with `isNavTarget` and reports a miss.
+ * coach tools); the shell checks it with `resolveNavTarget` and reports a miss.
  */
 export type NavFn = (tab: string, id?: string) => void;
 
@@ -181,10 +187,6 @@ export function isTabId(value: unknown): value is TabId {
 
 export function isAliasId(value: unknown): value is AliasId {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(TAB_ALIASES, value);
-}
-
-export function isNavTarget(value: unknown): value is NavTarget {
-  return isTabId(value) || isAliasId(value) || isRouteAliasId(value);
 }
 
 /**
