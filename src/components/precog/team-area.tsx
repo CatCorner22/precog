@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { AccessReconcile } from "@/components/precog/access-reconcile";
 import { ChangeReviewCard } from "@/components/precog/change-review";
 import { TeamEditor } from "@/components/precog/builder/team-editor";
+import { TeamWhatIfCard } from "@/components/precog/team-what-if";
 import { WorkloadView } from "@/components/precog/builder/workload-view";
 import { JobCatalogSheet } from "@/components/precog/job-catalog-sheet";
 import { LeaverAccessList } from "@/components/precog/leaver-access";
@@ -104,6 +105,12 @@ export function TeamArea({ item = null }: { item?: string | null }) {
           />
         </CardContent>
       </Card>
+      <TeamWhatIfCard
+        tpl={tpl}
+        people={tpl.people}
+        dualRelease={profile.dualRelease}
+        onApply={(next) => setCustomPeople(next)}
+      />
       {teamSource(profile) === "sample" && <LeaverAccessList explainOnSample />}
       <ChangeReviewCard />
       <Card>
