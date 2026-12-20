@@ -319,7 +319,8 @@ const BUDGET = {
   // 2026-12-17: the combined money checks, controls, transcript and physical
   // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
   // Follow the existing next whole KB + 2 KB allowance for CI variation.
-  // 2026-12-21: duties plus industry packs measure 987.3 KB gzipped (156 chunks).
+  // 2026-12-21: duties plus industry packs on main (990 KB); what-if chunk lands
+  // in a lazy route — raised again after the rebase build if check:bundle fails.
   totalGzipBytes: 990 * 1024,
 };
 
