@@ -125,4 +125,6 @@ export const BANK_ACTIVITY_DUTIES: ReadonlySet<EntitlementId> = new Set([
   "post_adjustments",
   "issue_refunds",
   "create_vendor",
+  "edit_timecards",
+  "adjust_inventory",
 ]);

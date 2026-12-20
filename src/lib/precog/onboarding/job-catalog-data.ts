@@ -39,7 +39,9 @@ export type JobFamily =
   | "property"
   | "nonprofit"
   | "marketing"
-  | "education";
+  | "education"
+  | "healthcare_operations"
+  | "field_service";
 
 export interface JobCatalogEntry {
   id: string;
@@ -83,6 +85,8 @@ export const JOB_FAMILY_LABEL: Record<JobFamily, string> = {
   nonprofit: "Nonprofit and association",
   marketing: "Marketing and communications",
   education: "Education and childcare",
+  healthcare_operations: "Healthcare operations and revenue cycle",
+  field_service: "Field service and installation",
 };
 
 /** The catalog entry with this id. */
@@ -456,6 +460,36 @@ export const JOB_CATALOG: readonly JobCatalogEntry[] = [
       "sourcing specialist",
       "procurement coordinator",
     ],
+  },
+  {
+    id: "merchant-administrator",
+    title: "Merchant / Chargeback Administrator",
+    family: "finance",
+    entitlements: ["manage_merchant_settings", "post_adjustments", "view_reports_only"],
+    description:
+      "Administers card-processing settings, chargebacks, and the related ledger entries for a business.",
+    note: "Merchant administrators change processor settings and post chargeback entries; refunds stay with patient accounts or billing unless you tick Issue customer refunds.",
+    aliases: [
+      "chargeback specialist",
+      "payment operations specialist",
+      "merchant services administrator",
+      "card processing administrator",
+    ],
+  },
+  {
+    id: "treasury-specialist",
+    title: "Treasury / Banking Specialist",
+    family: "finance",
+    entitlements: [
+      "initiate_ach",
+      "approve_vendor_bank_changes",
+      "bank_reconcile",
+      "view_reports_only",
+    ],
+    description:
+      "Manages daily banking: initiates electronic payments, verifies supplier banking changes, and reconciles cash accounts.",
+    note: "Treasury initiates ACH and reconciles; release payment and sign checks usually stay with AP unless this person also holds them.",
+    aliases: ["cash management specialist", "banking specialist", "treasury coordinator"],
   },
   {
     id: "tax-preparer",
@@ -1700,6 +1734,20 @@ export const JOB_CATALOG: readonly JobCatalogEntry[] = [
       "talent manager",
     ],
   },
+  {
+    id: "timekeeping-administrator",
+    title: "Timekeeping Administrator",
+    family: "people",
+    entitlements: ["edit_timecards", "approve_timecards", "view_reports_only"],
+    description:
+      "Maintains the time system, corrects exceptions, and routes timecards for supervisor approval.",
+    note: "Timekeeping admins edit and route hours; split approval to supervisors when possible, and untick Approve timecards if only managers approve.",
+    aliases: [
+      "time and attendance administrator",
+      "workforce time administrator",
+      "kronos administrator",
+    ],
+  },
   // Legal
   {
     id: "firm-administrator",
@@ -2205,6 +2253,36 @@ export const JOB_CATALOG: readonly JobCatalogEntry[] = [
       "escrow manager",
     ],
   },
+  {
+    id: "resident-accounting-specialist",
+    title: "Resident Accounting Specialist",
+    family: "property",
+    entitlements: [
+      "post_payments",
+      "post_adjustments",
+      "approve_writeoffs",
+      "prepare_deposit",
+      "view_reports_only",
+    ],
+    description:
+      "Posts rent and fee payments, resident charges and credits, and daily deposits for a property manager.",
+    note: "Resident accounting posts and adjusts ledgers and prepares deposits; the property manager often releases vendor payments separately.",
+    aliases: [
+      "resident accounts specialist",
+      "lease accounting specialist",
+      "resident ledger specialist",
+    ],
+  },
+  {
+    id: "maintenance-coordinator",
+    title: "Property Maintenance Coordinator",
+    family: "property",
+    entitlements: ["order_supplies", "approve_invoices", "hold_company_card", "view_reports_only"],
+    description:
+      "Schedules repairs, orders parts and services for properties, and approves vendor bills for maintenance work.",
+    note: "Maintenance coordinators approve contractor bills and order repairs; tick Release payments only if they also pay vendors from the office.",
+    aliases: ["building maintenance coordinator", "work order coordinator"],
+  },
   // Nonprofit and association
   {
     id: "executive-director",
@@ -2505,6 +2583,101 @@ export const JOB_CATALOG: readonly JobCatalogEntry[] = [
       "shuttle driver",
       "transportation driver",
     ],
+  },
+  {
+    id: "patient-accounts-specialist",
+    title: "Patient Accounts Specialist",
+    family: "healthcare_operations",
+    soc: "43-3021",
+    entitlements: [
+      "post_adjustments",
+      "issue_refunds",
+      "submit_claims",
+      "post_payments",
+      "view_reports_only",
+    ],
+    description:
+      "Works patient balances, insurance follow-up, refunds, and payment posting in a medical or dental office.",
+    note: "Patient accounts posts payments and adjustments, issues refunds when allowed, and follows claims; the front desk takes copays, so tick Take payment from customers if this person also does.",
+    aliases: [
+      "patient account representative",
+      "patient account specialist",
+      "patient financial counselor",
+      "patient billing coordinator",
+    ],
+  },
+  {
+    id: "privacy-compliance-officer",
+    title: "Privacy / Compliance Officer",
+    family: "healthcare_operations",
+    entitlements: ["review_audit_logs", "manage_user_access", "view_reports_only"],
+    description:
+      "Oversees privacy program activity, workforce training records, and access reviews in a healthcare setting.",
+    note: "A privacy officer reviews access logs and user lists; they usually do not administer daily billing or take payments.",
+    aliases: ["hipaa privacy officer", "hipaa compliance officer", "privacy coordinator"],
+  },
+  {
+    id: "clinical-inventory-coordinator",
+    title: "Clinical Inventory Coordinator",
+    family: "healthcare_operations",
+    entitlements: ["order_supplies", "receive_goods", "adjust_inventory", "view_reports_only"],
+    description:
+      "Orders clinical and office supplies, confirms deliveries, and keeps stock records accurate in a clinic.",
+    note: "Clinical inventory orders and receives supplies and posts stock adjustments; tick Reconcile inventory if they also sign the periodic count.",
+    aliases: [
+      "supply coordinator",
+      "materials coordinator",
+      "central supply",
+      "clinical supply coordinator",
+    ],
+  },
+  {
+    id: "install-coordinator",
+    title: "Install Coordinator",
+    family: "field_service",
+    entitlements: ["order_supplies", "receive_goods", "submit_claims", "view_reports_only"],
+    description:
+      "Schedules installation jobs, orders equipment and materials, and confirms deliveries for a home-services company.",
+    note: "Install coordinators order and receive job materials and may issue install invoices; field techs usually collect payment on site only when you tick it for them.",
+    aliases: [
+      "installation coordinator",
+      "project coordinator field",
+      "job coordinator",
+      "install scheduler",
+    ],
+  },
+  {
+    id: "parts-inventory-manager",
+    title: "Parts / Warehouse Manager",
+    family: "field_service",
+    entitlements: [
+      "order_supplies",
+      "receive_goods",
+      "adjust_inventory",
+      "reconcile_inventory",
+      "view_reports_only",
+    ],
+    description:
+      "Runs the parts room or warehouse for a trades or home-services company: orders, receives, adjusts, and counts stock.",
+    note: "Parts managers adjust and reconcile inventory; untick Reconcile inventory if someone else signs the count.",
+    aliases: ["stockroom manager", "parts room manager", "field parts manager"],
+  },
+  {
+    id: "field-operations-manager",
+    title: "Field Operations Manager",
+    family: "field_service",
+    entitlements: [
+      "approve_payroll",
+      "edit_timecards",
+      "approve_timecards",
+      "approve_invoices",
+      "order_supplies",
+      "view_reports_only",
+    ],
+    description:
+      "Runs technicians in the field: schedules work, approves timecards and subcontractor bills, and oversees job costing.",
+    note: "Field operations approves hours and vendor bills; enter payroll starts unticked—tick it if this person also keys the payroll run.",
+    aliases: ["operations manager field", "production manager field", "install operations manager"],
   },
 ];
 

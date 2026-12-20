@@ -624,6 +624,12 @@ export const RULE_SCHEMES: Record<string, SchemeKind[]> = {
   // instrument in every card case the library holds.
   "rule-card-review": ["expense-reimbursement"],
   "rule-card-approve": ["expense-reimbursement"],
+  "rule-vendor-bank-pay": ["billing-shell-vendor", "check-tampering"],
+  "rule-vendor-bank-approve": ["billing-shell-vendor", "corruption"],
+  "rule-timecard-approve": ["payroll", "expense-reimbursement"],
+  "rule-timecard-payroll": ["payroll"],
+  "rule-inventory-rec": ["inventory-theft", "financial-statement"],
+  "rule-merchant-refund": ["refund-fraud", "receivables-diversion"],
 };
 
 /**

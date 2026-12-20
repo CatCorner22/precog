@@ -226,10 +226,10 @@ describe("coverage planner", () => {
     );
     const program = buildCoverageProgram(restaurant26(), "restaurant");
     expect(program.steps.map((s) => `${s.id}:${s.continuityGain}`)).toEqual([
-      "prepare_deposit:own-13:3",
+      "prepare_deposit:own-13:2",
     ]);
     expect([program.startingScore, program.projectedScore, program.unresolvedGaps]).toEqual([
-      49, 52, 5,
+      38, 40, 5,
     ]);
     expect(program.nextAssignments.map((p) => `${p.personId}=${p.entitlements.join("+")}`)).toEqual(
       [
@@ -269,9 +269,9 @@ describe("coverage planner", () => {
     );
     const plans = buildCoveragePlans(restaurant26(), "restaurant");
     expect(plans.map((p) => `${p.id}:${p.continuityGain}:${p.currentWorkload}`)).toEqual([
-      "prepare_deposit:own-13:3:1",
-      "prepare_deposit:own-14:3:1",
-      "prepare_deposit:own-8:3:1",
+      "prepare_deposit:own-13:2:1",
+      "prepare_deposit:own-14:2:1",
+      "prepare_deposit:own-8:2:1",
     ]);
   }, 120_000);
 

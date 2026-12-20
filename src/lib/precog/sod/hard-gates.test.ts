@@ -18,12 +18,14 @@ describe("hard gates", () => {
     expect(lifted.map((r) => r.id).sort()).toEqual([
       "rule-access-release",
       "rule-cash-refund",
+      "rule-merchant-refund",
       "rule-payroll",
       "rule-payroll-master-release",
       "rule-payroll-master-run",
       "rule-payroll-rec",
       "rule-payroll-release",
       "rule-refund-post",
+      "rule-timecard-approve",
       "rule-vendor-approve-pay",
     ]);
   });

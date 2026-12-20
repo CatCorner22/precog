@@ -45,6 +45,13 @@ export type EntitlementId =
   | "hold_company_card"
   | "review_card_statement"
   | "approve_expenses"
+  | "change_vendor_bank_details"
+  | "approve_vendor_bank_changes"
+  | "edit_timecards"
+  | "approve_timecards"
+  | "adjust_inventory"
+  | "reconcile_inventory"
+  | "manage_merchant_settings"
   | "view_reports_only";
 
 interface Entitlement {
@@ -312,6 +319,56 @@ export const ENTITLEMENTS: Entitlement[] = [
     processIds: ["proc-ap", "proc-payroll"],
     riskWeight: 4,
     optional: true,
+  },
+  {
+    id: "change_vendor_bank_details",
+    label: "Change supplier bank and payment details",
+    family: "master_data",
+    processIds: ["proc-ap"],
+    riskWeight: 5,
+  },
+  {
+    id: "approve_vendor_bank_changes",
+    label: "Approve supplier bank and payment detail changes",
+    family: "authorization",
+    processIds: ["proc-ap"],
+    riskWeight: 5,
+  },
+  {
+    id: "edit_timecards",
+    label: "Edit timecards and hours worked",
+    family: "recording",
+    processIds: ["proc-payroll"],
+    riskWeight: 4,
+  },
+  {
+    id: "approve_timecards",
+    label: "Approve timecards and hours worked",
+    family: "authorization",
+    processIds: ["proc-payroll"],
+    riskWeight: 4,
+  },
+  {
+    id: "adjust_inventory",
+    label: "Adjust inventory quantities and costs",
+    family: "recording",
+    processIds: ["proc-ap"],
+    riskWeight: 4,
+  },
+  {
+    id: "reconcile_inventory",
+    label: "Reconcile inventory to the general ledger",
+    family: "reconciliation",
+    processIds: ["proc-ap"],
+    riskWeight: 4,
+    optional: true,
+  },
+  {
+    id: "manage_merchant_settings",
+    label: "Manage card-processor and merchant account settings",
+    family: "master_data",
+    processIds: ["proc-cash", "proc-ar"],
+    riskWeight: 5,
   },
 ];
 
@@ -890,6 +947,90 @@ export const CONFLICT_RULES: ConflictRule[] = [
     ],
     linkedControlId: "c-cards",
   },
+  {
+    id: "rule-vendor-bank-pay",
+    a: "change_vendor_bank_details",
+    b: "release_payment",
+    severity: "critical",
+    title: "Supplier bank changes + payment release",
+    why: "One person can redirect a supplier's payment to an account they control and release the next payment to it.",
+    fraudPath:
+      "Update banking details from a spoofed email, then pay the invoice to the new account",
+    compensatingDefaults: [
+      "Call the supplier at a number already on file before any banking change is saved",
+      "A second person who cannot change banking details approves each change before anyone pays to it",
+    ],
+    linkedControlId: "c-sod-ap",
+  },
+  {
+    id: "rule-vendor-bank-approve",
+    a: "change_vendor_bank_details",
+    b: "approve_vendor_bank_changes",
+    severity: "high",
+    title: "Supplier bank change entry + approval",
+    why: "The person who keys the new banking details also approves them, so a fraudulent change needs nobody else's sign-off.",
+    fraudPath: "Enter a shell account as the supplier's bank and approve it yourself",
+    compensatingDefaults: [
+      "Someone who cannot key banking changes approves each one after a call-back to the supplier",
+      "Owner compares paid bills to supplier statements monthly and questions any new payee",
+    ],
+    linkedControlId: "c-sod-ap",
+  },
+  {
+    id: "rule-timecard-approve",
+    a: "edit_timecards",
+    b: "approve_timecards",
+    severity: "high",
+    title: "Timecard entry + timecard approval",
+    why: "One person can add hours nobody worked and approve them for pay.",
+    fraudPath: "Add overtime or ghost hours, then approve the timecard",
+    compensatingDefaults: [
+      "Supervisors approve only hours for people they do not edit",
+      "Owner compares total hours to last period before each payroll run",
+    ],
+    linkedControlId: "c-payroll",
+  },
+  {
+    id: "rule-timecard-payroll",
+    a: "edit_timecards",
+    b: "approve_payroll",
+    severity: "critical",
+    title: "Timecard entry + payroll approval",
+    why: "One person can inflate hours and approve the payroll that pays them.",
+    fraudPath: "Raise hours on the timecard, then approve the payroll register",
+    compensatingDefaults: [
+      "Owner approves the payroll register from their own sign-in before each run",
+      "A second person approves timecards for everyone the payroll approver cannot edit",
+    ],
+    linkedControlId: "c-payroll",
+  },
+  {
+    id: "rule-inventory-rec",
+    a: "adjust_inventory",
+    b: "reconcile_inventory",
+    severity: "high",
+    title: "Inventory adjustment + inventory reconciliation",
+    why: "One person can hide shrinkage by adjusting stock and then reconciling to match.",
+    fraudPath: "Write down missing stock as an adjustment, then reconcile so the books agree",
+    compensatingDefaults: [
+      "Someone who makes no inventory adjustments counts stock and signs the reconciliation",
+      "Owner reads large or unusual adjustments each month before the count is signed",
+    ],
+  },
+  {
+    id: "rule-merchant-refund",
+    a: "manage_merchant_settings",
+    b: "issue_refunds",
+    severity: "high",
+    title: "Merchant settings + customer refunds",
+    why: "One person can change where card settlements go and refund to an account they control.",
+    fraudPath: "Route settlements or enable a refund path, then issue refunds to yourself",
+    compensatingDefaults: [
+      "Owner reads merchant settlement settings and refund totals each month",
+      "Refunds go only to the original card or account, and a second person approves each one",
+    ],
+    linkedControlId: "c-sod-billing",
+  },
 ];
 
 /**
@@ -904,6 +1045,7 @@ export const CHANNEL_OF: Readonly<Partial<Record<EntitlementId, EntitlementId>>>
   initiate_ach: "release_payment",
   sign_checks: "release_payment",
   prepare_deposit: "collect_cash",
+  change_vendor_bank_details: "create_vendor",
 };
 
 /**
@@ -965,7 +1107,12 @@ export type HardGate = "money_out" | "statutory_liability";
 
 export const HARD_GATE_DUTIES: Readonly<Record<HardGate, readonly EntitlementId[]>> = {
   money_out: ["release_payment", "initiate_ach", "sign_checks", "issue_refunds"],
-  statutory_liability: ["approve_payroll", "enter_payroll", "edit_payroll_master"],
+  statutory_liability: [
+    "approve_payroll",
+    "enter_payroll",
+    "edit_payroll_master",
+    "edit_timecards",
+  ],
 };
 
 export const HARD_GATE_WORDS: Readonly<Record<HardGate, { label: string; why: string }>> = {

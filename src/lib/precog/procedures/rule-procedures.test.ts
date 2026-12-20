@@ -20,8 +20,8 @@ const TODAY = "2026-10-01";
 const LIBRARY = new Map(RECOMMENDED_PROCEDURES.map((r) => [r.id, r]));
 
 describe("the written procedure each duty-conflict rule leads to", () => {
-  it("covers all 38 rules, each with a library procedure that exists", () => {
-    expect(CONFLICT_RULES).toHaveLength(38);
+  it("covers all 44 rules, each with a library procedure that exists", () => {
+    expect(CONFLICT_RULES).toHaveLength(44);
     for (const rule of CONFLICT_RULES) {
       const entry = RULE_PROCEDURE[rule.id];
       expect(entry, rule.id).toBeDefined();
