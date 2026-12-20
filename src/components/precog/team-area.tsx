@@ -1,11 +1,10 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { BriefcaseBusiness } from "lucide-react";
 import { toast } from "sonner";
 import { AccessReconcile } from "@/components/precog/access-reconcile";
 import { ChangeReviewCard } from "@/components/precog/change-review";
 import { TeamEditor } from "@/components/precog/builder/team-editor";
-import { TeamWhatIfCard } from "@/components/precog/team-what-if";
 import { WorkloadView } from "@/components/precog/builder/workload-view";
 import { JobCatalogSheet } from "@/components/precog/job-catalog-sheet";
 import { LeaverAccessList } from "@/components/precog/leaver-access";
@@ -19,6 +18,10 @@ import { teamSource } from "@/lib/precog/team-source";
 import { parseTeamFocus } from "@/lib/precog/start-here/layout";
 import { usePresentation } from "@/lib/precog/presentation";
 import { PageIntro } from "./page-intro";
+
+const TeamWhatIfCard = lazy(() =>
+  import("@/components/precog/team-what-if").then((m) => ({ default: m.TeamWhatIfCard })),
+);
 
 /**
  * The Team tab: who works here and which money duties each person holds,
@@ -105,13 +108,15 @@ export function TeamArea({ item = null }: { item?: string | null }) {
           />
         </CardContent>
       </Card>
-      <TeamWhatIfCard
-        tpl={tpl}
-        people={tpl.people}
-        staff={profile.staff}
-        dualRelease={profile.dualRelease}
-        onApply={(next) => setCustomPeople(next)}
-      />
+      <Suspense fallback={null}>
+        <TeamWhatIfCard
+          tpl={tpl}
+          people={tpl.people}
+          staff={profile.staff}
+          dualRelease={profile.dualRelease}
+          onApply={(next) => setCustomPeople(next)}
+        />
+      </Suspense>
       {teamSource(profile) === "sample" && <LeaverAccessList explainOnSample />}
       <ChangeReviewCard />
       <Card>
