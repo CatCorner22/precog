@@ -2643,6 +2643,9 @@ const PACK_JOB_FAMILIES: Record<IndustryId, readonly JobFamily[]> = {
   construction: ["trades"],
   automotive: ["automotive"],
   nonprofit: ["nonprofit", "education"],
+  healthcare: ["clinical"],
+  property_management: ["property"],
+  home_services: ["trades"],
   general: ["sales", "professional", "property", "marketing"],
 };
 

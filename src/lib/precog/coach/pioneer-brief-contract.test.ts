@@ -20,6 +20,9 @@ const INDUSTRIES: IndustryId[] = [
   "construction",
   "automotive",
   "nonprofit",
+  "healthcare",
+  "property_management",
+  "home_services",
   "general",
 ];
 const TODAY = "2026-04-12";

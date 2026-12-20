@@ -108,7 +108,7 @@ describe("the stock-count fallback by line of business", () => {
     expect(Object.keys(count.ifYouCannotSeparateByIndustry ?? {}).sort()).toEqual(
       ["automotive", "construction", "restaurant", "retail"].sort(),
     );
-    expect(INDUSTRIES).toHaveLength(8);
+    expect(INDUSTRIES).toHaveLength(11);
     for (const { id } of INDUSTRIES) expect(ifYouCannotSeparateFor(count, id)).toBeTruthy();
   });
 

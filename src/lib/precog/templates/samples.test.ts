@@ -139,6 +139,9 @@ describe("every sample's figures and claims agree with its own team", () => {
     "professional_services",
     "restaurant",
     "nonprofit",
+    "healthcare",
+    "property_management",
+    "home_services",
     "general",
   ] as const) {
     it(`${id}: every fraud scenario tied to a duty control has someone holding that control's pair`, () => {

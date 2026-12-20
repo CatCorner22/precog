@@ -53,13 +53,13 @@ describe("powerGuidance", () => {
   });
 
   it("covers every duty for every line of business", () => {
-    for (const industry of ["dental", ...OTHERS] as IndustryId[]) {
+    for (const industry of ["dental", "healthcare", ...OTHERS] as IndustryId[]) {
       for (const e of ENTITLEMENTS) expect(powerGuidance(industry)[e.id]?.purpose).toBeTruthy();
     }
   });
 
   it("states each boundary as what the role does and does not do, never 'should'", () => {
-    for (const industry of ["dental", ...OTHERS] as IndustryId[]) {
+    for (const industry of ["dental", "healthcare", ...OTHERS] as IndustryId[]) {
       for (const g of Object.values(powerGuidance(industry))) {
         expect(g.boundary).not.toMatch(/\bshould\b/i);
       }

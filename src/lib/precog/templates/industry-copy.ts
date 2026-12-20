@@ -285,6 +285,114 @@ const INDUSTRY_COPY: Record<IndustryId, IndustryCopyBundle> = {
       "Give me a plain-English brief for the board.",
     ],
   },
+  healthcare: {
+    sodExamples: {
+      authorization: "Owner approves write-offs, large supplier bills, payroll",
+      custody: "Copay drawer, deposits, starting electronic payments",
+      recording: "Payment posting in the EHR, claim adjustments",
+      reconciliation: "Bank reconciliation, deposits against the EHR, adjustment review",
+    },
+    layerCopy: {
+      surface: [
+        "Daily visit volume and no-show rate",
+        "Copay collections and patient complaints",
+        "Denied claims aging",
+      ],
+      source: [
+        "EHR roles and fee schedules",
+        "Clearinghouse and payer portals",
+        "Bank portal and card program",
+      ],
+      continuity: [
+        "If the front desk lead leaves, denied claims pile up within weeks.",
+        "If the office manager is away, payroll and vendor payments stop.",
+        "Without a second signer, one person can still pay vendors alone.",
+      ],
+    },
+    dualReleaseSeed: {
+      defaultPayee: "Regional Lab Partners",
+      exceptionLabel: "Trusted lab ACH raise",
+    },
+    pioneerPrompts: [
+      "What do I fix first this week to reduce embezzlement risk?",
+      "Where can one person move money alone, and which dual-release rules would help?",
+      "If my front desk lead leaves, what breaks first?",
+      "Walk me through a write-off abuse scenario and its controls.",
+      "Give me a plain-English one-page brief on the exposure that remains.",
+    ],
+  },
+  property_management: {
+    sodExamples: {
+      authorization: "Owner approves draws, large repair bills, payroll",
+      custody: "Rent checks, trust deposits, company cards",
+      recording: "Rent charges, owner statements, vendor bills",
+      reconciliation: "Trust and operating reconciliation, deposit ledger review",
+    },
+    layerCopy: {
+      surface: [
+        "Occupancy and rent collection by property",
+        "Maintenance spend vs budget",
+        "Owner draw requests pending",
+      ],
+      source: [
+        "Property management software trust setup",
+        "Online rent portal admin",
+        "Bank trust and operating portals",
+      ],
+      continuity: [
+        "If the property accountant leaves, owner statements and draws stop.",
+        "If the maintenance coordinator is away, emergency repairs wait on vendor approval.",
+        "Without dual release, one person can still pay a contractor alone.",
+      ],
+    },
+    dualReleaseSeed: {
+      defaultPayee: "Summit HVAC Services",
+      exceptionLabel: "Trusted maintenance vendor ACH raise",
+    },
+    pioneerPrompts: [
+      "What do we fix first this week to protect owner funds?",
+      "Where could someone steer maintenance invoices for a kickback?",
+      "If our property accountant leaves, what stalls first?",
+      "Walk me through a vendor fraud scenario step by step.",
+      "Give me a plain-English brief for the owner.",
+    ],
+  },
+  home_services: {
+    sodExamples: {
+      authorization: "Owner approves discounts, vendor terms, payroll",
+      custody: "Field card readers, checks, deposits",
+      recording: "Work-order closeout, parts receipts, job credits",
+      reconciliation: "Bank reconciliation, parts usage vs jobs, time review",
+    },
+    layerCopy: {
+      surface: [
+        "Jobs scheduled vs closed each day",
+        "Parts usage vs quoted jobs",
+        "Field cash and card batches",
+      ],
+      source: [
+        "Field service software roles",
+        "Parts supplier accounts",
+        "Bank and card processor access",
+      ],
+      continuity: [
+        "If dispatch leaves, quoting and deposits go wrong within days.",
+        "If the operations manager is away, payroll and vendor payments stop.",
+        "Without a second count on parts, van stock can walk out unnoticed.",
+      ],
+    },
+    dualReleaseSeed: {
+      defaultPayee: "Metro Supply Co.",
+      exceptionLabel: "Trusted parts supplier ACH raise",
+    },
+    pioneerPrompts: [
+      "What do I fix first this week to reduce field cash risk?",
+      "Where can one person order parts and receive them alone?",
+      "If my dispatch lead leaves, what breaks first?",
+      "Walk me through a skimming scenario on field payments.",
+      "Give me a plain-English brief on the exposure that remains.",
+    ],
+  },
   general: {
     sodExamples: {
       authorization: "Owner approves large expenses, payroll, write-offs",

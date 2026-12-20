@@ -7,6 +7,9 @@ export type IndustryId =
   | "construction"
   | "automotive"
   | "nonprofit"
+  | "healthcare"
+  | "property_management"
+  | "home_services"
   | "general";
 
 interface IndustryMeta {
@@ -100,6 +103,39 @@ export const INDUSTRIES: IndustryMeta[] = [
     teamLabel: "organization",
     teamLabelPlural: "organizations",
     customerLabel: "donors and clients",
+  },
+  {
+    id: "healthcare",
+    label: "Healthcare clinic",
+    tagline: "Patient collections, insurance claims, and front-desk cash",
+    sampleNote:
+      "The sample is a physician-owned clinic. An urgent care or specialty practice uses the same front desk, billing and payment duties. Skip controlled-drug controls unless the clinic dispenses them.",
+    demoName: "Lakeside Family Medicine",
+    teamLabel: "clinic",
+    teamLabelPlural: "clinics",
+    customerLabel: "patients",
+  },
+  {
+    id: "property_management",
+    label: "Property management",
+    tagline: "Rent deposits, owner draws, and maintenance vendors",
+    sampleNote:
+      "The sample manages residential units for owners. A commercial portfolio uses the same rent, deposit and vendor payment duties. Owner draws apply when the company holds client funds in trust.",
+    demoName: "Harborview Property Group",
+    teamLabel: "company",
+    teamLabelPlural: "companies",
+    customerLabel: "owners and tenants",
+  },
+  {
+    id: "home_services",
+    label: "Home services / trades",
+    tagline: "Job deposits, field crews, and parts inventory",
+    sampleNote:
+      "The sample is an HVAC and plumbing company. A landscaping or cleaning crew uses the field time, materials and customer-deposit duties. Lien waivers apply when the business works on titled property.",
+    demoName: "BrightPath Home Services",
+    teamLabel: "company",
+    teamLabelPlural: "companies",
+    customerLabel: "customers",
   },
   {
     id: "general",
