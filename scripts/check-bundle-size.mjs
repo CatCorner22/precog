@@ -314,6 +314,8 @@ const BUDGET = {
   // 2026-12-17: the combined money checks, controls, transcript and physical
   // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
   // Follow the existing next whole KB + 2 KB allowance for CI variation.
+  // 2026-12-20: industry packs on main already allow 985 KB; seven new duties
+  // add about 1 KB gzipped in the shared rulebook and stay inside that headroom.
   totalGzipBytes: 985 * 1024,
 };
 
