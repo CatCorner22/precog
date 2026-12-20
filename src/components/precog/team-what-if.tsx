@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlaskConical, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,12 +10,16 @@ import { OPERATING_DUTIES, type EntitlementId } from "@/lib/precog/sod/conflict-
 import { effectiveDuties } from "@/lib/precog/import/people-csv";
 import type { DualReleasePolicy } from "@/lib/precog/controls/dual-release-policy";
 import type { IndustryTemplate } from "@/lib/precog/templates";
-import type { Person } from "@/lib/precog/types";
+import type { Person, StaffComposition } from "@/lib/precog/types";
 
 const dutyOptions: ChipOption[] = OPERATING_DUTIES.map((d) => ({
   id: d.id,
   label: d.label,
 }));
+
+function dutyKey(duties: readonly EntitlementId[]): string {
+  return [...duties].sort().join("\0");
+}
 
 /**
  * Live what-if on the Team tab: change one person's duties or apply a catalog
@@ -25,26 +29,44 @@ const dutyOptions: ChipOption[] = OPERATING_DUTIES.map((d) => ({
 export function TeamWhatIfCard({
   tpl,
   people,
+  staff,
   dualRelease,
   onApply,
 }: {
   tpl: IndustryTemplate;
   people: readonly Person[];
+  staff: StaffComposition;
   dualRelease: DualReleasePolicy;
   onApply: (next: Person[]) => void;
 }) {
   const active = useMemo(() => people.filter((p) => p.active), [people]);
   const [personId, setPersonId] = useState(() => active[0]?.id ?? "");
+  const [touched, setTouched] = useState(false);
+  const [draftDuties, setDraftDuties] = useState<EntitlementId[]>([]);
+  const [catalogRoleId, setCatalogRoleId] = useState("");
+
   const selected = active.find((p) => p.id === personId) ?? active[0];
-  const baselineDuties = useMemo(
+  const savedDuties = useMemo(
     () =>
       selected
         ? (effectiveDuties(selected, tpl.roleTemplates) as EntitlementId[])
         : ([] as EntitlementId[]),
     [selected, tpl.roleTemplates],
   );
-  const [draftDuties, setDraftDuties] = useState<EntitlementId[]>(baselineDuties);
-  const [catalogRoleId, setCatalogRoleId] = useState("");
+  const savedKey = useMemo(() => dutyKey(savedDuties), [savedDuties]);
+
+  useEffect(() => {
+    if (personId && active.some((p) => p.id === personId)) return;
+    const next = active[0]?.id ?? "";
+    setPersonId(next);
+    setTouched(false);
+    setCatalogRoleId("");
+  }, [active, personId]);
+
+  useEffect(() => {
+    if (!selected) return;
+    if (!touched) setDraftDuties(savedDuties);
+  }, [selected, savedKey, savedDuties, touched]);
 
   const catalogJobs = useMemo(
     () => jobsForIndustry(tpl.id).filter((j) => j.id !== "owner"),
@@ -57,29 +79,31 @@ export function TeamWhatIfCard({
   }, [people, selected, draftDuties]);
 
   const report = useMemo(
-    () => (selected ? evaluateTeamWhatIf(tpl, dualRelease, draftPeople) : null),
-    [tpl, dualRelease, draftPeople, selected],
+    () => (selected ? evaluateTeamWhatIf(tpl, dualRelease, draftPeople, staff) : null),
+    [tpl, dualRelease, draftPeople, staff, selected],
   );
 
-  const changed = selected && [...draftDuties].sort().join() !== [...baselineDuties].sort().join();
+  const changed = selected && dutyKey(draftDuties) !== savedKey;
 
   function pickPerson(id: string) {
     setPersonId(id);
-    const person = active.find((p) => p.id === id);
-    if (!person) return;
+    setTouched(false);
     setCatalogRoleId("");
-    setDraftDuties(effectiveDuties(person, tpl.roleTemplates) as EntitlementId[]);
+    const person = active.find((p) => p.id === id);
+    if (person) setDraftDuties(effectiveDuties(person, tpl.roleTemplates) as EntitlementId[]);
   }
 
   function pickCatalogRole(id: string) {
     setCatalogRoleId(id);
     const entry = jobCatalogEntry(id);
     if (!entry) return;
+    setTouched(true);
     setDraftDuties([...seatDuties(entry, tpl.id)]);
   }
 
   function reset() {
     if (!selected) return;
+    setTouched(false);
     setCatalogRoleId("");
     setDraftDuties(effectiveDuties(selected, tpl.roleTemplates) as EntitlementId[]);
   }
@@ -137,6 +161,7 @@ export function TeamWhatIfCard({
           selected={draftDuties}
           onToggle={(id) => {
             setCatalogRoleId("");
+            setTouched(true);
             const duty = id as EntitlementId;
             const set = new Set(draftDuties);
             if (set.has(duty)) set.delete(duty);
@@ -193,7 +218,7 @@ export function TeamWhatIfCard({
             <p className="font-medium">Would open</p>
             <ul className="mt-1 list-inside list-disc text-subtle">
               {report.opened.slice(0, 5).map((c) => (
-                <li key={`${c.personId}:${c.ruleId}`}>
+                <li key={`${c.personId}:${c.ruleId}:${c.title}`}>
                   {c.personName}: {c.title}
                 </li>
               ))}
@@ -206,7 +231,7 @@ export function TeamWhatIfCard({
             <p className="font-medium">Would close</p>
             <ul className="mt-1 list-inside list-disc text-subtle">
               {report.closed.slice(0, 5).map((c) => (
-                <li key={`${c.personId}:${c.ruleId}`}>
+                <li key={`${c.personId}:${c.ruleId}:${c.title}`}>
                   {c.personName}: {c.title}
                 </li>
               ))}
@@ -216,7 +241,18 @@ export function TeamWhatIfCard({
         )}
         {changed && (
           <div className="flex flex-wrap gap-2 border-t border-border pt-3">
-            <Button size="sm" onClick={() => onApply(draftPeople)}>
+            <Button
+              size="sm"
+              onClick={() => {
+                onApply(
+                  draftDutiesForPerson(people, selected.id, draftDuties, {
+                    clearTitleMark: true,
+                  }),
+                );
+                setTouched(false);
+                setCatalogRoleId("");
+              }}
+            >
               Apply to team
             </Button>
             <Button size="sm" variant="secondary" onClick={reset}>

@@ -1,12 +1,14 @@
+import { mitigatedSodRuleIds } from "../controls/dual-release-summary";
 import type { DualReleasePolicy } from "../controls/dual-release-policy";
 import type { IndustryTemplate } from "../templates";
-import type { Person } from "../types";
+import type { Person, StaffComposition } from "../types";
 import { buildAssignments } from "./assignments";
 import { independentReconciliationFromTeam } from "./derive-staff";
 import {
+  controlOptions,
   detectAssignments,
-  sodDetectionOptions,
   type DetectedConflict,
+  type SodDetectionOptions,
   type SodDetectionReport,
 } from "./detect";
 import type { EntitlementId } from "./conflict-rules";
@@ -50,10 +52,6 @@ function summarize(report: SodDetectionReport, bankRec: boolean): TeamWhatIfSumm
   };
 }
 
-function openKey(c: DetectedConflict): string {
-  return `${c.personId}:${c.ruleId}`;
-}
-
 function changeRow(c: DetectedConflict): TeamWhatIfChange {
   return {
     ruleId: c.ruleId,
@@ -61,6 +59,19 @@ function changeRow(c: DetectedConflict): TeamWhatIfChange {
     personName: c.personName,
     title: c.title,
     severity: c.severity,
+  };
+}
+
+function detectionOptions(
+  tpl: Pick<IndustryTemplate, "controls" | "id">,
+  dualRelease: DualReleasePolicy,
+  people: readonly Person[],
+): SodDetectionOptions {
+  return {
+    ...controlOptions(tpl),
+    industry: tpl.id,
+    dualReleaseMitigatedRuleIds: mitigatedSodRuleIds(dualRelease, { people: [...people] }),
+    dualReleaseThresholds: thresholdCoverage(dualRelease),
   };
 }
 
@@ -72,8 +83,8 @@ export function evaluateTeamWhatIf(
   tpl: Pick<IndustryTemplate, "people" | "roleTemplates" | "controls" | "id">,
   dualRelease: DualReleasePolicy,
   draftPeople: readonly Person[],
+  staff: StaffComposition,
 ): TeamWhatIfReport {
-  const opts = sodDetectionOptions(tpl as IndustryTemplate, dualRelease);
   const beforeAssignments = buildAssignments({
     people: tpl.people,
     roleTemplates: tpl.roleTemplates,
@@ -82,11 +93,13 @@ export function evaluateTeamWhatIf(
     people: [...draftPeople],
     roleTemplates: tpl.roleTemplates,
   });
-  const before = detectAssignments({ ...opts, assignments: beforeAssignments });
-  const after = detectAssignments({ ...opts, assignments: afterAssignments });
+  const beforeOpts = detectionOptions(tpl, dualRelease, tpl.people);
+  const afterOpts = detectionOptions(tpl, dualRelease, draftPeople);
+  const before = detectAssignments({ ...beforeOpts, assignments: beforeAssignments }, staff);
+  const after = detectAssignments({ ...afterOpts, assignments: afterAssignments }, staff);
   const partial = thresholdCoverage(dualRelease);
-  const beforeOpen = new Map(openFindings(before.conflicts, partial).map((c) => [openKey(c), c]));
-  const afterOpen = new Map(openFindings(after.conflicts, partial).map((c) => [openKey(c), c]));
+  const beforeOpen = new Map(openFindings(before.conflicts, partial).map((c) => [c.id, c]));
+  const afterOpen = new Map(openFindings(after.conflicts, partial).map((c) => [c.id, c]));
 
   const opened: TeamWhatIfChange[] = [];
   const closed: TeamWhatIfChange[] = [];
@@ -118,8 +131,14 @@ export function draftDutiesForPerson(
   people: readonly Person[],
   personId: string,
   entitlements: readonly EntitlementId[],
+  opts: { clearTitleMark?: boolean } = {},
 ): Person[] {
-  return people.map((p) =>
-    p.id === personId ? { ...p, entitlements: [...entitlements] } : { ...p },
-  ) as Person[];
+  return people.map((p) => {
+    if (p.id !== personId) return { ...p };
+    return {
+      ...p,
+      entitlements: [...entitlements],
+      ...(opts.clearTitleMark ? { dutiesFromTitle: undefined } : {}),
+    };
+  }) as Person[];
 }

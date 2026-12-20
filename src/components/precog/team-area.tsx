@@ -108,6 +108,7 @@ export function TeamArea({ item = null }: { item?: string | null }) {
       <TeamWhatIfCard
         tpl={tpl}
         people={tpl.people}
+        staff={profile.staff}
         dualRelease={profile.dualRelease}
         onApply={(next) => setCustomPeople(next)}
       />
