@@ -1,10 +1,5 @@
 import type { IndustrySample } from "./types";
-import {
-  baseFinancialControls,
-  baseFraudScenarios,
-  SAMPLE_SAFEGUARDS,
-  SCENARIO_FIGURES,
-} from "./shared-controls";
+import { baseFinancialControls, baseFraudScenarios, SAMPLE_SAFEGUARDS } from "./shared-controls";
 
 /**
  * A physician-owned clinic of about six people: the owner who sees patients,

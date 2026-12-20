@@ -131,7 +131,7 @@ const ITEMS_BY_INDUSTRY: Record<IndustryId, readonly LeaverAccessItemKey[]> = {
     { id: "pm_software", short: "property software" },
     { id: "rent_portal", short: "online rent portal" },
     KEYS,
-    EMAIL_ACCOUNTING,
+    EMAIL_SOFTWARE,
     DIGITAL_KEYS,
   ],
   home_services: [
@@ -141,7 +141,7 @@ const ITEMS_BY_INDUSTRY: Record<IndustryId, readonly LeaverAccessItemKey[]> = {
     { id: "field_software", short: "field service software" },
     { id: "parts", short: "parts supplier accounts" },
     { id: "keys", short: "shop keys" },
-    EMAIL_ACCOUNTING,
+    EMAIL_SOFTWARE,
     DIGITAL_KEYS,
   ],
   general: [OFF_PAYROLL, BANK, PAYROLL_LOGIN, KEYS, EMAIL_SOFTWARE, DIGITAL_KEYS],

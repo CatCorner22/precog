@@ -71,6 +71,27 @@ const PINNED: Record<IndustryId, string[]> = {
     "Split reconcile the bank account from prepare bank deposit",
     "Split reconcile the bank account from release payments",
   ],
+  healthcare: [
+    "Start owner weekly bank reconciliation",
+    "Have someone other than Chris approve write-offs and voids | In Claims & billing, Chris can both enter write-offs and approve write-offs and voids.",
+    "Turn on dual release for payments",
+    "Split reconcile the bank account from record payments received",
+    "Split set up suppliers from release payments",
+  ],
+  property_management: [
+    "Start owner weekly bank reconciliation",
+    "Have someone other than Keisha prepare bank deposit | In Rent deposits & reconciliation, Keisha can both record payments received and prepare bank deposit.",
+    "Have someone other than Keisha release payments | In Maintenance & vendor AP, Keisha can both approve new suppliers and release payments.",
+    "Turn on dual release for payments",
+    "Split reconcile the bank account from record payments received",
+  ],
+  home_services: [
+    "Start owner weekly bank reconciliation",
+    "Have someone other than Maya prepare bank deposit | In Field payments & deposits, Maya can both record payments received and prepare bank deposit.",
+    "Turn on dual release for payments",
+    "Split reconcile the bank account from record payments received",
+    "Split set up suppliers from release payments",
+  ],
   general: [
     "Start owner weekly bank reconciliation",
     "Have someone other than Maya prepare bank deposit | In Cash handling & deposits, Maya can both record payments received and prepare bank deposit.",
