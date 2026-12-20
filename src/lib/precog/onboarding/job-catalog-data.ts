@@ -2610,10 +2610,10 @@ export const JOB_CATALOG: readonly JobCatalogEntry[] = [
     id: "privacy-compliance-officer",
     title: "Privacy / Compliance Officer",
     family: "healthcare_operations",
-    entitlements: ["review_audit_logs", "manage_user_access", "view_reports_only"],
+    entitlements: ["review_audit_logs", "view_reports_only"],
     description:
       "Oversees privacy program activity, workforce training records, and access reviews in a healthcare setting.",
-    note: "A privacy officer reviews access logs and user lists; they usually do not administer daily billing or take payments.",
+    note: "A privacy officer reviews access logs; tick Create users / assign system access only when this person also provisions accounts, not merely reviews them.",
     aliases: ["hipaa privacy officer", "hipaa compliance officer", "privacy coordinator"],
   },
   {
@@ -2809,17 +2809,21 @@ const SHARED_JOB_FAMILIES: readonly JobFamily[] = [
  * stay off a restaurant or a clinic until the owner asks for every title.
  */
 const PACK_JOB_FAMILIES: Record<IndustryId, readonly JobFamily[]> = {
-  dental: ["clinical"],
+  dental: ["clinical", "healthcare_operations"],
   retail: ["retail", "sales"],
   professional_services: ["professional", "legal"],
   restaurant: ["food"],
-  construction: ["trades"],
+  construction: ["trades", "field_service"],
   automotive: ["automotive"],
   nonprofit: ["nonprofit", "education"],
+<<<<<<< HEAD
   healthcare: ["clinical"],
   property_management: ["property"],
   home_services: ["trades"],
   general: ["sales", "professional", "property", "marketing"],
+=======
+  general: ["sales", "professional", "property", "marketing", "field_service"],
+>>>>>>> ccf56bf8 (Address duty-expansion review: bank-rec duties, vendor-bank rules, catalog packs)
 };
 
 /**

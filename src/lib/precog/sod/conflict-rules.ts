@@ -977,6 +977,48 @@ export const CONFLICT_RULES: ConflictRule[] = [
     linkedControlId: "c-sod-ap",
   },
   {
+    id: "rule-vendor-bank-release",
+    a: "approve_vendor_bank_changes",
+    b: "release_payment",
+    severity: "critical",
+    title: "Supplier bank approval + payment release",
+    why: "One person can approve a fraudulent banking change and release the payment to it.",
+    fraudPath: "Approve a spoofed bank change, then release the supplier payment",
+    compensatingDefaults: [
+      "Someone who approves no banking changes releases payments",
+      "Owner calls the supplier before any first payment to a new bank account",
+    ],
+    linkedControlId: "c-sod-ap",
+  },
+  {
+    id: "rule-vendor-bank-ach",
+    a: "approve_vendor_bank_changes",
+    b: "initiate_ach",
+    severity: "critical",
+    title: "Supplier bank approval + ACH initiation",
+    why: "One person can approve a redirected bank account and set up the electronic payment to it.",
+    fraudPath: "Approve a fraudulent banking change, then initiate an ACH to that account",
+    compensatingDefaults: [
+      "The bank requires a second signer's approval before each electronic payment releases",
+      "Treasury initiates ACH; someone else approves every banking change",
+    ],
+    linkedControlId: "c-sod-ap",
+  },
+  {
+    id: "rule-vendor-bank-sign",
+    a: "approve_vendor_bank_changes",
+    b: "sign_checks",
+    severity: "high",
+    title: "Supplier bank approval + check signing",
+    why: "One person can approve a payee change and sign the check that pays them.",
+    fraudPath: "Approve a fraudulent banking change, then sign the check to the new payee",
+    compensatingDefaults: [
+      "Check signers approve no supplier banking changes",
+      "Positive-pay file lists only payees verified before banking changed",
+    ],
+    linkedControlId: "c-sod-ap",
+  },
+  {
     id: "rule-timecard-approve",
     a: "edit_timecards",
     b: "approve_timecards",
@@ -1045,7 +1087,6 @@ export const CHANNEL_OF: Readonly<Partial<Record<EntitlementId, EntitlementId>>>
   initiate_ach: "release_payment",
   sign_checks: "release_payment",
   prepare_deposit: "collect_cash",
-  change_vendor_bank_details: "create_vendor",
 };
 
 /**

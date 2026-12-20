@@ -373,8 +373,11 @@ const UNCITED_RULES = [
   "rule-refund-post",
   "rule-timecard-approve",
   "rule-timecard-payroll",
+  "rule-vendor-bank-ach",
   "rule-vendor-bank-approve",
   "rule-vendor-bank-pay",
+  "rule-vendor-bank-release",
+  "rule-vendor-bank-sign",
   "rule-writeoff",
 ];
 

@@ -27,6 +27,7 @@ describe("hard gates", () => {
       "rule-refund-post",
       "rule-timecard-approve",
       "rule-vendor-approve-pay",
+      "rule-vendor-bank-sign",
     ]);
   });
 });
