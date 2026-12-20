@@ -174,6 +174,20 @@ export const SCENARIO_UNFOLDING: Readonly<Record<string, ScenarioUnfolding>> = {
       "Completed work does not match billed quantities or prices.",
     ],
   },
+  "sc-maint-kickback": {
+    steps: [
+      "A coordinator steers repair work to one contractor.",
+      "Invoices inflate the job; the contractor pays part of the excess back.",
+      "Payments look normal because every bill is to a real vendor.",
+      "A spend review or spot-check finds prices far above similar jobs.",
+    ],
+    warningSigns: [
+      "Maintenance invoices cluster with one contractor.",
+      "Prices rise faster than the work orders describe.",
+      "One person selects the vendor and approves the invoice.",
+      "Owner spot-checks find billed work that was not done.",
+    ],
+  },
   "sc-material-theft": {
     steps: [
       "A person orders materials against an open job.",

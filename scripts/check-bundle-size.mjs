@@ -290,6 +290,12 @@
  * 0.3 KB over the 951 KB budget. Total budget raised from 951 KB to 954 KB,
  * the next whole KB above the measured size plus 2 KB of CI variation. The
  * largest chunk stays under 118 KB.
+ *
+ * 2026-12-20: healthcare, property management and home services industry
+ * templates add about 4 KB gzipped to the folded practice-profile chunk.
+ * The build measures 982.9 KB in 156 chunks. Total budget raised from 979 KB
+ * to 985 KB, the next whole KB above the measured size plus 2 KB of CI
+ * variation. The largest chunk stays under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -308,7 +314,7 @@ const BUDGET = {
   // 2026-12-17: the combined money checks, controls, transcript and physical
   // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
   // Follow the existing next whole KB + 2 KB allowance for CI variation.
-  totalGzipBytes: 979 * 1024,
+  totalGzipBytes: 985 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;

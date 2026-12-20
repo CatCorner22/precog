@@ -114,7 +114,7 @@ const LABELS: Record<IndustryId, Readonly<Record<string, string>>> = {
       "Property management software sign-in removed (units, leases and trust accounting)",
     rent_portal: "Online rent portal admin sign-in removed",
     keys: OFFICE_KEYS,
-    email: EMAIL_ACCOUNTING,
+    software: EMAIL_ACCOUNTING,
     digital_keys: DIGITAL_KEYS,
   },
   home_services: {
@@ -124,7 +124,7 @@ const LABELS: Record<IndustryId, Readonly<Record<string, string>>> = {
     field_software: "Field service software sign-in removed",
     parts: "Parts supplier and fuel card access removed",
     keys: "Shop keys returned, the alarm code changed, and van keys accounted for",
-    email: EMAIL_ACCOUNTING,
+    software: EMAIL_ACCOUNTING,
     digital_keys: DIGITAL_KEYS,
   },
   general: {

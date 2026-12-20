@@ -109,8 +109,8 @@ function holdsPair(f: DetectedConflict, pair: readonly [string, string]): boolea
 }
 
 describe("golden dataset shape", () => {
-  it("holds three cases for each of the eight lines of business", () => {
-    expect(GOLDEN_CASES).toHaveLength(24);
+  it("holds three cases for each of the eleven lines of business", () => {
+    expect(GOLDEN_CASES).toHaveLength(33);
     for (const industry of INDUSTRIES) {
       expect(GOLDEN_CASES.filter((c) => c.industry === industry.id)).toHaveLength(3);
     }

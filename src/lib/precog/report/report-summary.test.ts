@@ -221,6 +221,9 @@ describe("executive summary", () => {
       construction: move(8, 10, "reconcile the bank account", 3),
       automotive: move(14, 22, "reconcile the bank account", 5),
       nonprofit: move(15, 19, "reconcile the bank account", 5),
+      healthcare: null,
+      property_management: null,
+      home_services: null,
       general: null,
     });
   });
