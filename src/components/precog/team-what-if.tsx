@@ -54,6 +54,7 @@ export function TeamWhatIfCard({
     [selected, tpl.roleTemplates],
   );
   const savedKey = useMemo(() => dutyKey(savedDuties), [savedDuties]);
+  const displayDuties = touched ? draftDuties : savedDuties;
 
   useEffect(() => {
     if (personId && active.some((p) => p.id === personId)) return;
@@ -63,27 +64,22 @@ export function TeamWhatIfCard({
     setCatalogRoleId("");
   }, [active, personId]);
 
-  useEffect(() => {
-    if (!selected) return;
-    if (!touched) setDraftDuties(savedDuties);
-  }, [selected, savedKey, savedDuties, touched]);
-
   const catalogJobs = useMemo(
     () => jobsForIndustry(tpl.id).filter((j) => j.id !== "owner"),
     [tpl.id],
   );
 
   const draftPeople = useMemo(() => {
-    if (!selected) return [...people];
+    if (!selected || !touched || dutyKey(draftDuties) === savedKey) return [...people];
     return draftDutiesForPerson(people, selected.id, draftDuties);
-  }, [people, selected, draftDuties]);
+  }, [people, selected, draftDuties, touched, savedKey]);
 
   const report = useMemo(
     () => (selected ? evaluateTeamWhatIf(tpl, dualRelease, draftPeople, staff) : null),
     [tpl, dualRelease, draftPeople, staff, selected],
   );
 
-  const changed = selected && dutyKey(draftDuties) !== savedKey;
+  const changed = Boolean(selected && touched && dutyKey(draftDuties) !== savedKey);
 
   function pickPerson(id: string) {
     setPersonId(id);
@@ -105,7 +101,7 @@ export function TeamWhatIfCard({
     if (!selected) return;
     setTouched(false);
     setCatalogRoleId("");
-    setDraftDuties(effectiveDuties(selected, tpl.roleTemplates) as EntitlementId[]);
+    setDraftDuties([]);
   }
 
   if (!selected || !report) return null;
@@ -158,12 +154,12 @@ export function TeamWhatIfCard({
         <ChipPicker
           label="Money duties to preview"
           options={dutyOptions}
-          selected={draftDuties}
+          selected={displayDuties}
           onToggle={(id) => {
             setCatalogRoleId("");
             setTouched(true);
             const duty = id as EntitlementId;
-            const set = new Set(draftDuties);
+            const set = new Set(displayDuties);
             if (set.has(duty)) set.delete(duty);
             else set.add(duty);
             const next = [...set] as EntitlementId[];
