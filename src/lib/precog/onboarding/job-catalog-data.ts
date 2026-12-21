@@ -2816,14 +2816,10 @@ const PACK_JOB_FAMILIES: Record<IndustryId, readonly JobFamily[]> = {
   construction: ["trades", "field_service"],
   automotive: ["automotive"],
   nonprofit: ["nonprofit", "education"],
-<<<<<<< HEAD
   healthcare: ["clinical"],
   property_management: ["property"],
   home_services: ["trades"],
-  general: ["sales", "professional", "property", "marketing"],
-=======
   general: ["sales", "professional", "property", "marketing", "field_service"],
->>>>>>> ccf56bf8 (Address duty-expansion review: bank-rec duties, vendor-bank rules, catalog packs)
 };
 
 /**
