@@ -296,6 +296,11 @@
  * The build measures 982.9 KB in 156 chunks. Total budget raised from 979 KB
  * to 985 KB, the next whole KB above the measured size plus 2 KB of CI
  * variation. The largest chunk stays under 118 KB.
+ *
+ * 2026-12-21: duty expansion on top of industry packs measures 987.3 KB in
+ * 156 chunks. Total budget raised from 985 KB to 990 KB, the next whole KB
+ * above the measured size plus 2 KB of CI variation. The largest chunk stays
+ * under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -314,9 +319,8 @@ const BUDGET = {
   // 2026-12-17: the combined money checks, controls, transcript and physical
   // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
   // Follow the existing next whole KB + 2 KB allowance for CI variation.
-  // 2026-12-20: industry packs on main already allow 985 KB; seven new duties
-  // add about 1 KB gzipped in the shared rulebook and stay inside that headroom.
-  totalGzipBytes: 985 * 1024,
+  // 2026-12-21: duties plus industry packs measure 987.3 KB gzipped (156 chunks).
+  totalGzipBytes: 990 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
