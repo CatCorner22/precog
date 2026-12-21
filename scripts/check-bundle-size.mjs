@@ -301,6 +301,11 @@
  * 156 chunks. Total budget raised from 985 KB to 990 KB, the next whole KB
  * above the measured size plus 2 KB of CI variation. The largest chunk stays
  * under 118 KB.
+ *
+ * 2026-12-21: Team-tab what-if preview on top of that stack measures 991.0 KB
+ * in 156 chunks. Total budget raised from 990 KB to 994 KB, the next whole KB
+ * above the measured size plus 2 KB of CI variation. The largest chunk stays
+ * under 118 KB.
  */
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
@@ -319,9 +324,8 @@ const BUDGET = {
   // 2026-12-17: the combined money checks, controls, transcript and physical
   // risk screens plus dependency updates measure 976.1 KB across 156 chunks.
   // Follow the existing next whole KB + 2 KB allowance for CI variation.
-  // 2026-12-21: duties plus industry packs on main (990 KB); what-if chunk lands
-  // in a lazy route — raised again after the rebase build if check:bundle fails.
-  totalGzipBytes: 990 * 1024,
+  // 2026-12-21: duties, industry packs, and what-if preview measure 991.0 KB gzipped.
+  totalGzipBytes: 994 * 1024,
 };
 
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
