@@ -58,7 +58,10 @@ export const PAGE_BUDGETS_KB = {
   // Raised from 452 KB to 455 KB on 2026-12-07 after merging origin/main:
   // CI measured / at 452.8 KB gzipped, 0.8 KB over. 455 KB is the next whole
   // KB above the measured size plus 2 KB of CI variation.
-  "/": 455,
+  // Raised to 460 KB on 2026-12-20 for wave-1 duty expansion (PR #340): seven
+  // new entitlements add conflict-rule and job-catalog strings on the shared
+  // main route; CI measured / at 458.9 KB gzipped on cursor/job-duty-expansion-f58c.
+  "/": 460,
   "/login": 167,
   "/privacy": 154,
   "/terms": 152,

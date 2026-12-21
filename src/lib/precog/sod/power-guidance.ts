@@ -424,6 +424,45 @@ function guidanceFor(w: GuidanceWords, business: string): Record<EntitlementId, 
       evidence: "Approval on each claim, with the receipt and the purpose stated",
       boundary: "Approves no claim of their own and no statement of a card they hold.",
     },
+    change_vendor_bank_details: {
+      purpose: "Record new supplier bank and payment routing details after verification.",
+      evidence: "Call-back note, signed supplier form, and change log in accounts payable",
+      boundary:
+        "Keys verified banking details. Does not approve their own change or release payment.",
+    },
+    approve_vendor_bank_changes: {
+      purpose: "Approve supplier banking and payment detail changes before anyone pays to them.",
+      evidence: "Approval with call-back note and matched supplier contact record",
+      boundary: "Approves changes they did not enter. Does not release payments alone.",
+    },
+    edit_timecards: {
+      purpose: "Record and correct hours worked before payroll.",
+      evidence: "Time system audit trail with reason codes on edits",
+      boundary: "Edits hours. Does not approve the same timecard or approve payroll.",
+    },
+    approve_timecards: {
+      purpose: "Approve hours worked for each employee before payroll export.",
+      evidence: "Approved timecard with supervisor sign-off",
+      boundary:
+        "Approves hours they did not edit. Does not approve payroll for hours they inflated.",
+    },
+    adjust_inventory: {
+      purpose: "Post inventory quantity and cost adjustments after a count or receipt.",
+      evidence: "Adjustment ticket with reason code and supporting count or delivery note",
+      boundary:
+        "Adjusts stock records. Does not reconcile inventory they adjusted without a second count.",
+    },
+    reconcile_inventory: {
+      purpose: "Match physical stock counts to book inventory and the general ledger.",
+      evidence: "Signed count sheet, reconciliation worksheet, and explained differences",
+      boundary:
+        "Signs the reconciliation. Does not make the adjustments being reconciled without a second count.",
+    },
+    manage_merchant_settings: {
+      purpose: "Configure card-processor accounts, settlement destinations, and refund rules.",
+      evidence: `Processor change log and ${w.overseer} approval on settlement bank changes`,
+      boundary: "Changes processor settings. Does not issue refunds to routes they opened.",
+    },
     view_reports_only: {
       purpose: "Read dashboards and reports without changing transactions or configuration.",
       evidence: "Read-only role assignment and periodic access review",

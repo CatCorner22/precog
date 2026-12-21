@@ -47,7 +47,7 @@ describe("a nonprofit's unmarked leader", () => {
       "approve_expenses:np-1:2",
     ]);
     expect([asOwner.startingScore, asOwner.projectedScore, asOwner.unresolvedGaps]).toEqual([
-      22, 27, 5,
+      17, 21, 5,
     ]);
     // As a nonprofit's employee holding a conflict, they are not a stand-in:
     // one plan, one step, 22 to 24 (+2), and one more duty still on one holder.
@@ -59,7 +59,7 @@ describe("a nonprofit's unmarked leader", () => {
       asEmployee.startingScore,
       asEmployee.projectedScore,
       asEmployee.unresolvedGaps,
-    ]).toEqual([22, 24, 6]);
+    ]).toEqual([17, 19, 6]);
   });
 
   it("gets the same stand-in suggestions on Who knows what", () => {

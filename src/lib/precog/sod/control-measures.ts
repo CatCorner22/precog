@@ -601,6 +601,132 @@ function measuresFor(w: GuidanceWords): Record<EntitlementId, DutyControlMeasure
         "Remove approval authority from anyone found approving their own claim",
       ],
     ),
+    change_vendor_bank_details: measures(
+      [
+        "Write down how supplier banking changes are requested, verified, and recorded",
+        "Keep a supplier contact list with phone numbers already on file for call-backs",
+      ],
+      [
+        "Require a signed form or portal request before anyone keys a banking change",
+        "Lock payment detail fields to users who cannot release payments",
+      ],
+      [
+        `${cap(w.overseer)} reads every banking change each month with the call-back note`,
+        "Match paid bills to the supplier's statement and question any new payee",
+      ],
+      [
+        "Revert an unverified banking change and hold payments until the supplier confirms",
+        "Narrow who can change banking details after a bad change",
+      ],
+    ),
+    approve_vendor_bank_changes: measures(
+      [
+        "Name who approves supplier banking changes and what evidence they need",
+        "Prohibit anyone who keys the change from approving it",
+      ],
+      [
+        "Require call-back notes and supporting forms before approval is saved",
+        "Route approvals to someone who cannot release payments alone",
+      ],
+      [
+        `${cap(w.overseer)} reads approved changes against payments that went out the same week`,
+        "Alert when banking changes precede large or first-time payments",
+      ],
+      [
+        "Revoke approval rights after a change pays a fraudulent account",
+        "Re-verify every supplier on file after a business email compromise",
+      ],
+    ),
+    edit_timecards: measures(
+      [
+        "Write down who may edit hours, which corrections need a reason, and who approves them",
+        "Train supervisors on overtime rules and sign-in discipline",
+      ],
+      [
+        "Use the time system's audit trail and lock days after approval",
+        "Limit edits to named roles and require a reason code on every change",
+      ],
+      [
+        "Compare edited hours to schedules and badge data each pay period",
+        `${cap(w.overseer)} reads overtime and manual edits by person each month`,
+      ],
+      [
+        "Reverse unsupported hour changes before payroll posts",
+        "Remove edit rights from anyone who altered their own hours",
+      ],
+    ),
+    approve_timecards: measures(
+      [
+        "Write down who approves hours for each team and the deadline before payroll",
+        "Prohibit supervisors from approving their own timecard",
+      ],
+      [
+        "Route approvals to someone who did not edit the hours",
+        "Block payroll export until every active employee's timecard is approved",
+      ],
+      [
+        "Compare approved hours to last period and question large swings",
+        `${cap(w.overseer)} reads exceptions and overtime before each payroll run`,
+      ],
+      [
+        "Send a rejected timecard back for correction before payroll",
+        "Reassign approval when a supervisor edits and approves the same card",
+      ],
+    ),
+    adjust_inventory: measures(
+      [
+        "Write down who may adjust stock, which reason codes are allowed, and who reviews them",
+        "Require a count sheet or delivery note before a quantity change is saved",
+      ],
+      [
+        "Limit adjustment rights to named users and lock periods after the count",
+        "Separate receiving from adjusting when two people are available",
+      ],
+      [
+        "Review large or frequent adjustments against receiving records",
+        `${cap(w.overseer)} reads shrinkage and write-downs each month`,
+      ],
+      [
+        "Reverse an unsupported adjustment and recount the shelf",
+        "Narrow adjustment rights after repeated unexplained shrinkage",
+      ],
+    ),
+    reconcile_inventory: measures(
+      [
+        "Schedule periodic counts and name who signs the reconciliation",
+        "Write down how book inventory is tied to the general ledger",
+      ],
+      [
+        "Assign counting to someone who does not post daily adjustments",
+        "Use blind counts before anyone sees the book quantity",
+      ],
+      [
+        "Investigate every material difference before the reconciliation is signed",
+        `${cap(w.overseer)} reads the signed count and the adjustment log together`,
+      ],
+      [
+        "Recount when the difference exceeds a set threshold",
+        "Change who counts after the same person adjusted and reconciled",
+      ],
+    ),
+    manage_merchant_settings: measures(
+      [
+        `Write down who may change card-processor settings and which changes need ${w.overseer} approval`,
+        "Keep settlement bank accounts on file and restrict who can change them",
+      ],
+      [
+        "Use separate admin sign-ins for the processor and the billing system",
+        "Turn off features nobody needs, such as manual card entry or off-site refunds",
+      ],
+      [
+        `${cap(w.overseer)} reads settlement destinations and refund totals each month`,
+        "Compare processor deposits to the bank statement line by line",
+      ],
+      [
+        "Revert an unauthorized settings change and reset credentials",
+        `Route refund and settlement changes to ${w.overseer} after an incident`,
+      ],
+    ),
     view_reports_only: measures(
       [
         "Write down which reports each person may see, what for, and how to keep them private",

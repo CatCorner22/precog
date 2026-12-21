@@ -65,6 +65,15 @@ export const RULE_PROCEDURE: Readonly<
   "rule-vendor-create-approve": { primary: "lib-new-vendor" },
   "rule-vendor-create-invoice": { primary: "lib-new-vendor" },
   "rule-vendor-create-pay": { primary: "lib-new-vendor", also: ["lib-vendor-bank-change"] },
+  "rule-vendor-bank-pay": { primary: "lib-vendor-bank-change", also: ["lib-release-payments"] },
+  "rule-vendor-bank-approve": { primary: "lib-vendor-bank-change" },
+  "rule-vendor-bank-release": { primary: "lib-vendor-bank-change", also: ["lib-release-payments"] },
+  "rule-vendor-bank-ach": { primary: "lib-vendor-bank-change", also: ["lib-release-payments"] },
+  "rule-vendor-bank-sign": { primary: "lib-vendor-bank-change" },
+  "rule-timecard-approve": { primary: "lib-payroll" },
+  "rule-timecard-payroll": { primary: "lib-payroll" },
+  "rule-inventory-rec": { primary: "lib-receiving" },
+  "rule-merchant-refund": { primary: "lib-refund-review" },
   "rule-writeoff": { primary: "lib-refund-review" },
 };
 
