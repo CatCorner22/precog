@@ -12,6 +12,9 @@ const INDUSTRIES: IndustryId[] = [
   "construction",
   "automotive",
   "nonprofit",
+  "healthcare",
+  "property_management",
+  "home_services",
   "general",
 ];
 

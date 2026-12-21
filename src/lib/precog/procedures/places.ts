@@ -50,6 +50,18 @@ const BY_INDUSTRY: Partial<Record<IndustryId, readonly PlaceSuggestion[]>> = {
     { kind: "software", name: "Donor database", source: "usual" },
     { kind: "software", name: "Grant portal", source: "usual" },
   ],
+  healthcare: [
+    { kind: "software", name: "Electronic health record (EHR)", source: "usual" },
+    { kind: "software", name: "Insurance clearinghouse portal", source: "usual" },
+  ],
+  property_management: [
+    { kind: "software", name: "Property management software", source: "usual" },
+    { kind: "software", name: "Online rent payment portal", source: "usual" },
+  ],
+  home_services: [
+    { kind: "software", name: "Field service management app", source: "usual" },
+    { kind: "software", name: "Parts supplier portal", source: "usual" },
+  ],
 };
 
 /**

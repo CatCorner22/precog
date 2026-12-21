@@ -15,7 +15,7 @@ export function getIndustryTemplate(id: IndustryId): IndustryTemplate {
 }
 
 /**
- * Built on first use, so the eight samples are only derived (conflict
+ * Built on first use, so the eleven samples are only derived (conflict
  * detection, derived staff figures) when a screen asks for one. Engines that
  * only need a sample's arrays read `./registry`, which keeps this module off
  * every engine's import path.

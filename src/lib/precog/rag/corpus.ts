@@ -168,9 +168,9 @@ export const KNOWLEDGE_CORPUS: KnowledgeChunk[] = [
     title: "A monitoring rhythm for a small business",
     domain: "coso",
     tags: ["monitoring", "ongoing", "cadence", "owner review", "bank reconciliation"],
-    text: `Use a risk-based monitoring schedule and retain the results. ${PAYMENT_DESTINATION_CHANGE.verification} ${PAYMENT_DESTINATION_CHANGE.monitoring} ${RECEIPT_SETTLEMENT.reconciliation} Assign a reviewer outside the activities being checked, including when the preparer is an owner. Frequencies are application suggestions, not frequencies prescribed by COSO.`,
+    text: `Use a risk-based monitoring schedule and retain the results. ${PAYMENT_DESTINATION_CHANGE.verification} ${PAYMENT_DESTINATION_CHANGE.monitoring} ${RECEIPT_SETTLEMENT.reconciliation} Assign a reviewer outside the activities being checked, including when the preparer is an owner. Frequencies are application suggestions, not frequencies prescribed by the internal control framework.`,
     basis: practice(
-      "Review cadence written for Precog; COSO describes ongoing and separate evaluations but sets no frequencies.",
+      "Review cadence written for Precog; the internal control framework describes ongoing and separate evaluations but sets no frequencies.",
     ),
   },
   {

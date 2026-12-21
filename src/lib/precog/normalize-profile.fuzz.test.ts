@@ -88,8 +88,8 @@ function corrupt(value: unknown, next: () => number, rate: number, depth = 0): u
 }
 
 describe("normalizeProfile never throws", () => {
-  it("reads each of the 8 industry samples", () => {
-    expect(samples()).toHaveLength(8);
+  it("reads each of the 11 industry samples", () => {
+    expect(samples()).toHaveLength(11);
     for (const sample of samples()) {
       expect(normalizeProfile(sample).industry).toBe(sample.industry);
     }

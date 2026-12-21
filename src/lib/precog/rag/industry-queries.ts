@@ -11,6 +11,12 @@ const INDUSTRY_RAG_QUERIES: Record<IndustryId, string> = {
   automotive:
     "auto dealership repair shop repair order cash skimming parts inventory warranty claims title fees journal entries",
   nonprofit: "nonprofit donations restricted funds grants board treasurer credit card vendor fraud",
+  healthcare:
+    "medical clinic patient copays insurance claims write-offs bank reconciliation EHR segregation of duties",
+  property_management:
+    "property management rent deposits trust account maintenance vendor kickback owner draw reconciliation",
+  home_services:
+    "HVAC plumbing home services field technician cash skimming parts inventory job deposit payroll fraud",
   general: "small business embezzlement bank reconciliation vendor fraud AP controls",
 };
 

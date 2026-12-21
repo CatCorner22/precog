@@ -110,6 +110,21 @@ export const CONTROL_FAILURE_MODES: Readonly<Record<string, readonly string[]>> 
     "Material charges are moved to another job, so no single job looks over its estimate.",
     "A delivery note is accepted without counting the materials at the site.",
   ],
+  "c-parts": [
+    "The parts coordinator orders stock and signs for the delivery alone.",
+    "Van stock is short at month end but posts as complete in the system.",
+    "Parts charges post to jobs without matching a delivery ticket.",
+  ],
+  "c-deposits": [
+    "A move-out credit posts before the inspection report is signed.",
+    "Tenant deposits sit in the operating account instead of the trust ledger.",
+    "The deposit aging shows balances with no matching lease on file.",
+  ],
+  "c-maint-bid": [
+    "The coordinator who selects the contractor also approves the invoice.",
+    "Repair invoices rise without a second quote or owner walk-through.",
+    "One vendor's share of maintenance spend doubles with no scope change.",
+  ],
   "c-ro-cash": [
     "The cashier prepares the deposit list used to confirm repair-order receipts.",
     "The reviewer checks repair orders but leaves parts-ticket payments out of the match.",

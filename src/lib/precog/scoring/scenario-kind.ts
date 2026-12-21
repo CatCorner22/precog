@@ -54,4 +54,6 @@ const SCENARIO_KINDS: Record<string, ScenarioKind> = {
   "sc-skimmed-donations": CASH_FRAUD,
   "sc-restricted-diverted": FRAUD,
   "sc-card-abuse": FRAUD,
+  // Property management
+  "sc-maint-kickback": FRAUD,
 };

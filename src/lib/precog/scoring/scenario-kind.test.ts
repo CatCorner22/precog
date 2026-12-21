@@ -24,6 +24,7 @@ describe("scenarioFlags", () => {
       "sc-trust-misappropriation",
       "sc-drug-diversion",
       "sc-card-abuse",
+      "sc-maint-kickback",
       "sc-change-order-kickback",
       "sc-fictitious-sub",
       "sc-material-theft",

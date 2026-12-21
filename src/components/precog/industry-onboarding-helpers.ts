@@ -21,6 +21,9 @@ import {
   HeartHandshake,
   ShoppingBag,
   Stethoscope,
+  HeartPulse,
+  Building,
+  Wrench,
 } from "lucide-react";
 import { caseCountsForIndustry, type IndustrySector } from "@/lib/precog/evidence";
 import { count, joinWithAnd, titleKey, uid } from "@/lib/precog/text";
@@ -65,6 +68,9 @@ export const ICONS: Record<IndustryId, typeof Stethoscope> = {
   construction: HardHat,
   automotive: Car,
   nonprofit: HeartHandshake,
+  healthcare: HeartPulse,
+  property_management: Building,
+  home_services: Wrench,
   general: Building2,
 };
 

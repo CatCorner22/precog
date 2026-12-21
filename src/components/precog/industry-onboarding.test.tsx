@@ -42,7 +42,7 @@ describe("IndustryOnboarding, first render", () => {
     const { html, text } = firstRender("");
     expect(text).toContain("What kind of organization is this?");
     expect(html).toContain('role="radiogroup" aria-labelledby="industry-onboarding-title"');
-    expect(html.match(/role="radio"/g)).toHaveLength(8);
+    expect(html.match(/role="radio"/g)).toHaveLength(11);
     expect(html.match(/aria-checked="true"/g)).toHaveLength(1);
     expect(text).toContain("Explore the fictional sample");
     expect(text).not.toMatch(/\bdemo\b/i);
@@ -54,7 +54,7 @@ describe("IndustryOnboarding, first render", () => {
     // The cards carry the name and tagline only: about 120 words for the
     // whole choice, not a paragraph per card.
     const cards = html.match(/<button[^>]*role="radio"[\s\S]*?<\/button>/g) ?? [];
-    expect(cards).toHaveLength(8);
+    expect(cards).toHaveLength(11);
     for (const card of cards) {
       expect(card).not.toContain("Sample:");
       expect(card).not.toContain("prosecuted cases");

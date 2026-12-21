@@ -8,6 +8,9 @@ import { constructionTemplate } from "./construction";
 import { automotiveTemplate } from "./automotive";
 import { nonprofitTemplate } from "./nonprofit";
 import { generalTemplate } from "./general";
+import { healthcareTemplate } from "./healthcare";
+import { propertyManagementTemplate } from "./property-management";
+import { homeServicesTemplate } from "./home-services";
 
 /**
  * The sample businesses as their files write them, keyed by industry. This
@@ -23,6 +26,9 @@ export const REGISTRY: Record<IndustryId, IndustrySample> = {
   construction: constructionTemplate,
   automotive: automotiveTemplate,
   nonprofit: nonprofitTemplate,
+  healthcare: healthcareTemplate,
+  property_management: propertyManagementTemplate,
+  home_services: homeServicesTemplate,
   general: generalTemplate,
 };
 

@@ -7,7 +7,7 @@ import { industrySample, REGISTRY } from "./registry";
 
 describe("industrySample", () => {
   it("carries the same people, knowledge and relations arrays as the built template", () => {
-    expect(Object.keys(REGISTRY)).toHaveLength(8);
+    expect(Object.keys(REGISTRY)).toHaveLength(11);
     for (const { id } of INDUSTRIES) {
       const sample = industrySample(id);
       const built = getIndustryTemplate(id);

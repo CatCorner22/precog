@@ -463,6 +463,12 @@ export function sectorsForIndustry(industryId: string): IndustrySector[] {
       return ["automotive"];
     case "nonprofit":
       return ["nonprofit"];
+    case "healthcare":
+      return ["medical"];
+    case "property_management":
+      return ["any"];
+    case "home_services":
+      return ["trades"];
     default:
       return ["any"];
   }

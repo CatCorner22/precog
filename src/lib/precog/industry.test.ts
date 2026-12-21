@@ -20,6 +20,9 @@ describe("pluralTeamLabel", () => {
       construction: "companies",
       automotive: "shops",
       nonprofit: "organizations",
+      healthcare: "clinics",
+      property_management: "companies",
+      home_services: "companies",
       general: "businesses",
     });
   });
